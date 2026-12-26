@@ -105,7 +105,9 @@ var PARTS = [['Book colors', 'Purple light, Golden hour, Cosmic blue and Cosmic 
   ['Hardcover colors', 'Citrus, Ink, Terracotta, and X’s and O’s', hardOn, 'Hardcover']];
 /* the author's note, word for word: please don't reword it. Shown until everything is open */
 var NOTE = ['I hope this does not seem like too strange of a request but I have just spent the past 7 years of my life working on Linking Your Thinking. It has culminated in the Linking Your Thinking book and I truly believe it is a perfect book for anyone who uses Obsidian.',
-  'I\'m providing extra colors and advanced features for those of you who may be so kind as to pre-order the book. When you do that, you are supporting me, lifting my spirits, and ensuring that I continue to add even more advanced features to lovingly crafted tools like this one. Thank you, Nick'];
+  'I\'m providing extra colors and advanced features for those of you who may be so kind as to pre-order the book. When you do that, you are supporting me, lifting my spirits, and ensuring that I continue to add even more advanced features to lovingly crafted tools like this one.', 'Thank you,\nNick'];
+/* and at the very bottom, always there: where to go for help. Also word for word; [text, link] is a link */
+var HELP = ['For any trouble accessing your bonuses, please email ', ['hello@linkingyourthinking.com', 'mailto:hello@linkingyourthinking.com'], '. (I am new at a lot of this stuff, and if you happen to have a poor experience, I\'m sorry and ask for your patience.) For any bug-related issues, please go to the ', ['GitHub page', 'https://github.com/nickmilo/lyt-linear-calendar/issues'], ' (as usual with Obsidian plugins) and submit an issue there.'];
 var PASTE = false;   /* the paste box: only after Connect, when it can be of use (Nick, Dec 25: a "Paste instead" button said nothing) */
 /* why it's theirs (Nick, Dec 25). Any edition opens the first two, so those say the book */
 function why(hard) { return hard ? S.unlockHard ? 'the hardcover' : 'a code' : S.unlockAny || S.unlockHard ? 'the book' : 'a code'; }
@@ -126,4 +128,6 @@ function bookSettings(c, again) {
   }
   if (any) new obsidian.Setting(c).setName('Reset').setDesc('Locks all of this again in this vault. Your notes and settings stay as they are.')
     .addButton(function (b) { b.setButtonText('Reset').onClick(function () { ownReset(); new obsidian.Notice('Locked again.'); again(); }); });
+  var help = c.appendChild(el('div', 'lcal-note lcal-help')).appendChild(el('p'));
+  HELP.forEach(function (t) { if (typeof t === 'string') { help.appendChild(activeDocument.createTextNode(t)); return; } var l = help.appendChild(el('a', 'external-link', t[0])); l.href = t[1]; l.target = '_blank'; l.rel = 'noopener'; });
 }
