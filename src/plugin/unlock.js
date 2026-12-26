@@ -105,7 +105,7 @@ var PARTS = [['Book colors', 'Purple light, Golden hour, Cosmic blue and Cosmic 
   ['Hardcover colors', 'Citrus, Ink, Terracotta, and X’s and O’s', hardOn, 'Hardcover']];
 /* the author's note, word for word: please don't reword it. Shown until everything is open */
 var NOTE = ['I hope this does not seem like too strange of a request but I have just spent the past 7 years of my life working on Linking Your Thinking. It has culminated in the Linking Your Thinking book and I truly believe it is a perfect book for anyone who uses Obsidian.',
-  'I\'m providing extra colors and advanced features for those of you who may be so kind as to pre-order the book. When you do that, you are supporting me, lifting my spirits, and ensuring that I continue to add even more advanced features to lovingly crafting tools like this one. Thank you, Nick'];
+  'I\'m providing extra colors and advanced features for those of you who may be so kind as to pre-order the book. When you do that, you are supporting me, lifting my spirits, and ensuring that I continue to add even more advanced features to lovingly crafted tools like this one. Thank you, Nick'];
 var PASTE = false;   /* the paste box: only after Connect, when it can be of use (Nick, Dec 25: a "Paste instead" button said nothing) */
 /* why it's theirs (Nick, Dec 25). Any edition opens the first two, so those say the book */
 function why(hard) { return hard ? S.unlockHard ? 'the hardcover' : 'a code' : S.unlockAny || S.unlockHard ? 'the book' : 'a code'; }
