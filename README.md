@@ -106,7 +106,7 @@ The web app comes with example years to explore. Here are a few.
 
 ## Good to know
 
-- **With the book.** If you want a little extra, there are bonus colors and marks that come with my book, *Linking Your Thinking*, which comes out June 2027. Extra mark designs and the Advanced features (hiding event names, filtering by category marks, more special marks, At a glance, Focus, Places and Life Trends) come with it: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free.
+- **With the book.** If you want a little extra, there are bonus colors and marks that come with my book, *Linking Your Thinking*, which comes out June 2027. Extra mark designs and the Advanced features (hiding every event name at once, filtering by category marks, more special marks, At a glance, Focus, Places and Life Trends) come with it: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free.
 - **Network use.** The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. The "Pre-order the book" and "Connect LYT Pass" links open lytlinearcalendar.com and lytpass.com in your browser; after you sign in there, LYT Pass can send your unlocks back through an `obsidian://` link. The pass is checked on your device; it isn't sent anywhere or kept. Nothing else leaves your vault.
 - **Printing (desktop).** To print on plain white, the calendar saves a temporary page in your system's temp folder and opens it in your browser.
 
