@@ -1117,6 +1117,13 @@ function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c
   l.appendChild(c); l.appendChild(activeDocument.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
+/* the header's free buttons, in plain view in Display (Dec 26): At a glance, Focus and Places no longer come with the book */
+var HDRBTNS=[['btnGlance','At a glance (your year, added up)','glanceBtn'],['btnFocus','Focus (where your attention went)','focusBtn'],['btnPlaces','Places (where you were)','placesBtn']];
+function hdrButtons(p){ var f=el('div','fld hdrbtns'); f.appendChild(el('div','l','Add an analysis button to the header'));
+  HDRBTNS.forEach(function(b){ CHK(f)(b.slice(0,2)); var l=f.lastChild, ic=$(b[2]).querySelector('svg').cloneNode(true); ic.setAttribute('class','hbic'); l.insertBefore(ic,l.childNodes[1]);
+    /* a new button can wrap the header onto a second line: the menu holds still, so the checkbox stays under the cursor */
+    var c=l.querySelector('input'), was=c.onchange; c.onchange=function(){ var d=$('setdd'); if(!d.style.top)d.style.top=getComputedStyle(d).top; was(); }; });
+  f.appendChild(el('div','small hbguide','These are all covered in the Implementation Guide.')); p.appendChild(f); }
 var TABS=[['cal','Display'],['export','Export'],['data','Import']];   /* Theme is the orb now (Dec 8) */
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
@@ -1216,7 +1223,7 @@ function dataTab(p){
   p.appendChild(fo);
 }
 
-function closeSettings(){ var d=$('setdd'); if(!d.classList.contains('open'))return; d.classList.remove('open'); if(EXTRA)window.setTimeout(function(){ if(!$('setdd').classList.contains('open'))EXTRA.setClosed(); },0); $('settingsBtn').setAttribute('aria-expanded','false'); $('settingsBtn').classList.remove('on'); setbarSync(); }
+function closeSettings(){ var d=$('setdd'); if(!d.classList.contains('open'))return; d.classList.remove('open'); d.style.top=''; if(EXTRA)window.setTimeout(function(){ if(!$('setdd').classList.contains('open'))EXTRA.setClosed(); },0); $('settingsBtn').setAttribute('aria-expanded','false'); $('settingsBtn').classList.remove('on'); setbarSync(); }
 function openSettings(tab){
   if(tab===true||tab==='cats'||tab==='look')tab='cal';   /* the Theme tab went too (Dec 8): the orb */   /* the Categories tab went (Nick, Dec 7): the strip and each chip's card do all of it */
   if($('panel').classList.contains('open'))closePanel();
@@ -1237,6 +1244,7 @@ function openSettings(tab){
   seeRow(fv);
   p.appendChild(fv);
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
+  if(EXTRA||ADVOFFER)hdrButtons(p);
   if(EXTRA)EXTRA.advanced(p);
   else if(ADVOFFER&&!bonusOn())ADVOFFER(p);
   else { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
@@ -1244,7 +1252,7 @@ function openSettings(tab){
     if(S.set.advOpen){ [['half','View a “less linear” linear calendar'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
       [['oneColor','Turn all events a single color'],['showPriv','Show the real names of private events']].forEach(CHK(adv));
       /* buttons for the extras (Nick, Dec 7: a click away, off to start) */
-      (PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
+      if(!ADVOFFER)(PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
       if(S.set.oneColor){ var sw=el('div','onecol'); paletteKeys().forEach(function(k){ var b=el('button','ocb'+((S.set.oneCol||'m')===k?' on':'')); b.appendChild(mk('c '+k)); b.title=MKNAME[k]||k; b.setAttribute('aria-label',b.title); b.onclick=function(){ S.set.oneCol=k; save(); renderYear(); openSettings('cal'); }; sw.appendChild(b); }); adv.appendChild(sw); } }
     if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=activeDocument.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
       var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };

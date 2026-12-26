@@ -10,7 +10,7 @@ var EX = { year: true, past: true };
 var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home for it: Calendar */
 
 /* ---------- the place the interface lives ---------- */
-var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.Platform.isIosApp)), get advanced() { return bonusOn(); },   /* Places, Focus and efforts come with the book, as on the web (Nick, Dec 24) */
+var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.Platform.isIosApp)), get advanced() { return bonusOn() || !!(S && S.set && (S.set.btnPlaces || S.set.btnFocus)); },   /* Places and Focus carry their own extras (efforts, Where you've lived): on while one of them is, as on the web */
   root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
   sy: function () { return PF.scroller.scrollTop; },
   vh: function () { return PF.scroller.clientHeight; },
@@ -384,7 +384,7 @@ class LinearCalendarView extends obsidian.ItemView {
     PF.root = c; PF.themeEl = c; PF.mobile = !!(obsidian.Platform && obsidian.Platform.isMobile); PF.desktop = !(obsidian.Platform && obsidian.Platform.isMobile); var ap = this.app, mem = {}; PF.lsGet = function (k) { return ap.loadLocalStorage ? ap.loadLocalStorage(k) : mem[k]; }; PF.lsSet = function (k, v) { if (ap.saveLocalStorage) ap.saveLocalStorage(k, v); else mem[k] = v; };   /* Obsidian's per-vault storage, not the browser's (Dec 23) */   /* phones and tablets: header and categories fold behind carets (Dec 5) */ PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;
-    initUI(); mirror(); tidy();
+    initUI(); livedSync(); mirror(); tidy();
     /* the debug black box (Dec 6–8) was removed before the community submission (Dec 23): no Node fs, no log file. */
     /* only a change to a note the calendar reads brings a reload (Dec 6: typing in any other note beside the calendar re-read the whole
        vault and redrew the year every couple of seconds, which slowed typing and once blanked Obsidian's window) */

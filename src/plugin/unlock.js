@@ -10,16 +10,21 @@ function ownNow() { return { any: !!S.unlockAny, hard: !!S.unlockHard, all: !!S.
 function ownAdd(o) { if (!o) return; var was = bonusOn(); if (o.any) S.unlockAny = true; if (o.hard) S.unlockHard = true; if (o.all) S.unlocked = true; if (PLUGIN && PLUGIN.ready && !was && bonusOn()) advSettle(); }
 
 /* Advanced comes with the book, any edition, as on the web (Nick, Dec 24). Without it these are off. What was on is remembered and comes back with the unlock.
-   Notes are never touched: efforts, places and Life Trends stay in them. "Hide all event names" is left as it is, so no name ever appears by surprise. */
-var ADV = ['kindFilter', 'moreMarks', 'btnGlance', 'btnFocus', 'btnPlaces', 'lifeOn', 'half', 'oneColor'];
-var ADVNAMES = ['Hide event names', 'Filter by category marks', 'More special category marks', 'At a glance', 'Focus', 'Places', 'Life Trends'];
+   Notes are never touched: Life Trends stay in them. At a glance, Focus and Places are free (Dec 26) and sit in Display itself. "Hide all event names" is left as it is, so no name ever appears by surprise. */
+var ADV = ['kindFilter', 'moreMarks', 'lifeOn', 'half', 'oneColor'];
+var ADVNAMES = ['Hide event names', 'Filter by category marks', 'More special category marks', 'Life Trends'];
 function advSettle() {
-  var w = S.set.advWas || [];
+  var w = S.set.advWas || [], free = HDRBTNS.map(function (b) { return b[0]; });
+  w.forEach(function (k) { if (free.indexOf(k) >= 0) S.set[k] = true; });   /* switched off while they came with the book: on again, once */
+  w = w.filter(function (k) { return free.indexOf(k) < 0; }); if (w.length) S.set.advWas = w; else delete S.set.advWas;
   if (bonusOn()) { ADV.forEach(function (k) { if (w.indexOf(k) >= 0) S.set[k] = true; }); delete S.set.advWas; }
-  else { ADV.forEach(function (k) { if (S.set[k] && w.indexOf(k) < 0) w.push(k); S.set[k] = false; }); if (w.length) S.set.advWas = w; if (S.set.view === 'life' || S.set.view === 'lived') S.set.view = 'year'; }
+  else { ADV.forEach(function (k) { if (S.set[k] && w.indexOf(k) < 0) w.push(k); S.set[k] = false; }); if (w.length) S.set.advWas = w; if (S.set.view === 'life' || (S.set.view === 'lived' && !S.set.btnPlaces)) S.set.view = 'year'; }
   if (PLUGIN) PLUGIN.ready = true;
-  if (VIEW && $('advBtn')) { $('advBtn').hidden = !bonusOn(); lifeSync(); shapeSync(); renderCats(); renderYear(); }
+  if (VIEW && $('advBtn')) { livedSync(); lifeSync(); shapeSync(); renderCats(); renderYear(); }
 }
+/* Where you've lived comes and goes with Places */
+function livedSync() { $('advBtn').hidden = !(bonusOn() || S.set.btnPlaces); }
+CHK_AFTER.btnPlaces = function (on) { livedSync(); if (!on && S.set.view === 'lived') setView('year'); };
 /* locks it all again: for testing, and for someone who used the wrong account. The one time a save doesn't keep what the file already had */
 var RESET = false;
 function ownReset() { S.unlockAny = S.unlockHard = S.unlocked = false; ASK = { key: '', open: false }; RESET = true; advSettle(); save(); }
@@ -92,7 +97,7 @@ ADVOFFER = function (p) {
 
 /* Obsidian's settings (Nick, Dec 25: it wasn't clear what's unlocked). First what's open and what isn't, with LYT Pass's own words and marks; then the ways to open the rest; Reset last */
 var PARTS = [['Book colors', 'Purple light, Golden hour, Cosmic blue and Cosmic pink', bonusOn, 'Any edition'],
-  ['Advanced features', 'Hiding event names, filtering by category marks, more category marks, At a glance, Focus, Places and Life Trends', bonusOn, 'Any edition'],
+  ['Advanced features', 'Hiding event names, filtering by category marks, more category marks and Life Trends', bonusOn, 'Any edition'],
   ['Hardcover colors', 'Citrus, Ink, Terracotta, and X’s and O’s', hardOn, 'Hardcover']];
 var PASTE = false;   /* the paste box: only after Connect, when it can be of use (Nick, Dec 25: a "Paste instead" button said nothing) */
 /* why it's theirs (Nick, Dec 25). Any edition opens the first two, so those say the book */

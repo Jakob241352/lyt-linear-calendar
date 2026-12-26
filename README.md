@@ -46,6 +46,7 @@ That's on purpose. I don't want every Zoom call and dentist reminder flooding in
 - **Use categories:** each has its own color and mark. Click one to turn it off, or Command-click it (Control-click on Windows) to see only that one.
 - **Park it in Sometime** when you know the month but not the day. Most of next year is still a maybe, and now the maybes have somewhere to sit.
 - **Repeat it:** weekly, every other week, or monthly.
+- **See where your year goes:** At a glance adds it up, Focus marks what had your attention, and Places shows where you were. Turn them on in Display.
 - **Write about it:** a Plan and a Reflection for any event, and Intentions and a Reflection for the whole year.
 - **Keep it private:** hide an event's name, or show a stand-in like "Gathering", on screen and on paper.
 - **Pick a theme:** Play, Soft Paper or LYT Mode. It works on desktop, tablet and phone.
@@ -106,7 +107,7 @@ The web app comes with example years to explore. Here are a few.
 
 ## Good to know
 
-- **With the book.** If you want a little extra, there are bonus colors and marks that come with my book, *Linking Your Thinking*, which comes out June 2027. Extra mark designs and the Advanced features (hiding every event name at once, filtering by category marks, more special marks, At a glance, Focus, Places and Life Trends) come with it: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free.
+- **With the book.** If you want a little extra, there are bonus colors and marks that come with my book, *Linking Your Thinking*, which comes out June 2027. Extra mark designs and the Advanced features (hiding every event name at once, filtering by category marks, more special marks and Life Trends) come with it: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free.
 - **Network use.** The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. The "Pre-order the book" and "Connect LYT Pass" links open lytlinearcalendar.com and lytpass.com in your browser; after you sign in there, LYT Pass can send your unlocks back through an `obsidian://` link. The pass is checked on your device; it isn't sent anywhere or kept. Nothing else leaves your vault.
 - **Printing (desktop).** To print on plain white, the calendar saves a temporary page in your system's temp folder and opens it in your browser.
 
