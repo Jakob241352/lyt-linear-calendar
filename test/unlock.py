@@ -112,4 +112,15 @@ with sync_playwright() as p:
     pg.click('.advhd'); pg.wait_for_timeout(200); pg.locator('.setdd').screenshot(path=SH+'/adv-shut.png')
   pg=start(w=390,phone=True); card(pg); pg.locator('.mpick .locked').first.click(); r=pg.locator('.uoffer').bounding_box(); check('it fits a phone',r['x']>=0 and r['x']+r['width']<=390,r)
   if SH: pg.locator('.uoffer').scroll_into_view_if_needed(); pg.screenshot(path=SH+'/plug-phone.png')
+  # an update: Obsidian starts the code before it adds styles.css. The year must come out as if they had been there all along
+  bare=re.sub(r'@import[^\n]*\n','',CSS); at=dict(FILES)
+  for i,d in enumerate(('2026-02-07','2026-02-12','2026-03-10','2026-06-08','2026-12-04')): at['Linear/late%d.md'%i]='---\nstart: '+d+'\n---\n'
+  def update(delay):
+    pg=b.new_page(viewport={'width':1300,'height':900}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.set_content(HTML[0]+(bare if delay is None else '')+HTML[1])
+    pg.add_script_tag(content="window.__disk={folder:'Linear',set:{scroll:true}};window.__files="+json.dumps(at)+';'+STUB+"window.__app.loadLocalStorage=k=>k==='lytlc.at'?'{\"k\":\"2026-5-0\",\"off\":-10}':null; window.__app.saveLocalStorage=()=>{};")
+    pg.evaluate("async src=>{ window.activeDocument=document; var module={exports:null}; new Function('require','module',src)(function(){ return window.__obs; },module); var pl=new module.exports(window.__app); await pl.onload(); window.__v=window.__view({app:window.__app}); window.__v.onOpen(); }",MAIN)
+    if delay: pg.wait_for_timeout(delay); pg.evaluate("c=>{ var s=document.createElement('style'); s.textContent=c; document.head.appendChild(s); }",bare)
+    pg.wait_for_timeout(900); return pg.evaluate("()=>[...document.querySelectorAll('#year .seg svg')].map(e=>{ var r=e.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top)]; }).concat([[document.querySelector('#ylab').textContent,getComputedStyle(document.querySelector('.view-content')).visibility]])")
+  want=update(None)
+  for ms in (100,600,2600): got=update(ms); check('an update with the styles %d ms late looks the same'%ms,len(want)>5 and got==want,(want[:3],got[:3],got[-1]))
   check('nothing was sent anywhere',not [u for u in out if 'fonts.g' not in u],out[:3]); check('no page errors',not errs,errs); print('ALL PASS',n)

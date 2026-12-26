@@ -1352,6 +1352,8 @@ function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S
 
   /* the categories bar sits right under the header, whatever height the header wraps to */
   (function(){ var hd=PF.root.querySelector('header'); if(!hd)return; var set=function(){ PF.root.style.setProperty('--hdr-h',hd.offsetHeight+'px'); }; set(); if(window.ResizeObserver)new ResizeObserver(set).observe(hd); })();
+  /* the days are no longer the width the year was drawn for (styles that arrived late, a pane made narrower): draw it again */
+  if(window.ResizeObserver)new ResizeObserver(function(){ var d=PF.root.querySelector('.day[data-date]'), w=d?d.offsetWidth:0; if(!w||drag||Math.abs(w-COLW)<=COLW*.15)return; TWf=null; var was=COLW; setHdr(); renderYear(); if(was>w*3&&S.set.scroll&&userScrollT<atLoad){ var a=atRead(), y=a&&+String(a.k).split('-')[0]; atLoad=Date.now(); goYear(y||S.year); atRestore(); } }).observe($('year'));   /* drawn with no styles at all: open where it should have */
   if(window.ResizeObserver)new ResizeObserver(function(){ setHdr(); }).observe(PF.root);   /* the pane shown, moved or resized: the floating cards follow (Dec 6) */
 ON(activeDocument,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
 ON(window,'resize',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); });

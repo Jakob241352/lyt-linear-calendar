@@ -357,6 +357,8 @@ class FolderPick extends (obsidian.FuzzySuggestModal || class {}) {
   getItemText(f) { return f.path; }
   onChooseItem(f) { this.cb(f.path); }
 }
+/* styles.css is in: it sets this on the view (plugin.css) */
+function styled(c) { return getComputedStyle(c).getPropertyValue('--lytlc-styled').trim() === '1'; }
 class LinearCalendarView extends obsidian.ItemView {
   constructor(leaf, plugin) { super(leaf); this.plugin = plugin; this.timer = null; }
   getViewType() { return VIEW_TYPE; }
@@ -383,7 +385,14 @@ class LinearCalendarView extends obsidian.ItemView {
       var to = freePath(FOLDER + '/Efforts/' + clean(b) + '.md'); mine(p); mine(to); FOCF[b] = to; FSNAP[b] = FSNAP[a]; delete FOCF[a]; delete FSNAP[a]; self.app.fileManager.renameFile(f, to); };
     PF.root = c; PF.themeEl = c; PF.mobile = !!(obsidian.Platform && obsidian.Platform.isMobile); PF.desktop = !(obsidian.Platform && obsidian.Platform.isMobile); var ap = this.app, mem = {}; PF.lsGet = function (k) { return ap.loadLocalStorage ? ap.loadLocalStorage(k) : mem[k]; }; PF.lsSet = function (k, v) { if (ap.saveLocalStorage) ap.saveLocalStorage(k, v); else mem[k] = v; };   /* Obsidian's per-vault storage, not the browser's (Dec 23) */   /* phones and tablets: header and categories fold behind carets (Dec 5) */ PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
-    await readVault(this.app); SYNC.ready = true;
+    /* after an update Obsidian starts this code before it adds styles.css. Drawn then, the year was measured without its styles: every event sat far to the
+       right and the calendar opened in the wrong year. So it waits for them, out of sight; if they never come, it draws anyway */
+    var bare = !styled(c); if (bare) { c.style.visibility = 'hidden'; layer.hidden = true; }
+    await readVault(this.app);
+    for (var tries = 0; !styled(c) && tries < 60; tries++) await new Promise(function (r) { window.setTimeout(r, 25); });
+    if (VIEW !== this) return;
+    if (bare) { c.style.visibility = ''; layer.hidden = false; }
+    SYNC.ready = true;
     initUI(); livedSync(); mirror(); tidy();
     /* the debug black box (Dec 6–8) was removed before the community submission (Dec 23): no Node fs, no log file. */
     /* only a change to a note the calendar reads brings a reload (Dec 6: typing in any other note beside the calendar re-read the whole

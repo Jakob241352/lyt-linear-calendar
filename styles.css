@@ -778,6 +778,8 @@
 .lytlc:not(#lytlc-x) #lc-mkdefs.lc-defs{position:absolute;width:0;height:0;overflow:hidden}
 .lytlc:not(#lytlc-x) .mpick .glowtog:hover{color:var(--ink)}
 /* plugin-only styles */
+/* says the styles have arrived (shell.js waits for it before it measures anything) */
+.lytlc:not(#lytlc-x){--lytlc-styled:1}
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x) header{padding-left:16px;padding-right:16px}
