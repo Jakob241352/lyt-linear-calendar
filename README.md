@@ -20,7 +20,7 @@ Don't get rid of week view if you like it. Week view is great to see the week. B
 - **Adjust your bandwidth**: Are you overbooking yourself? Do you see back-to-back or concurrent demands on your energy? When you see a lot of events clustering together, you probably need to prioritize what really matters. What can you reschedule (or re-think)?
 - **Preserve your memories**: This is my favorite reason. In a single view, you have a way to remember so much of your life's context so fast.
 
-I don't know when the Linear Calendar started, but from what I can tell, I was one of the first to design them and talk about them online in 2012.
+I don't know when the Linear Calendar started for personal use, but from what I can tell, I was one of the first to design them and talk about them online in 2012.
 
 ![Nick Milo walking through the LYT Linear Calendar](docs/video-nick.png)
 
