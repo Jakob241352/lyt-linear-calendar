@@ -1,52 +1,80 @@
 # LYT Linear Calendar
 
-**Your life is bigger than a week.** See your whole year on one screen: twelve months, each a single line of days, with your trips, projects, launches and rest laid across them. Then plan it, live it and look back on it, all in plain Markdown notes in your vault.
+**Your life is bigger than a week.** I want to see my entire year on one screen. Every trip, every launch, every birthday, laid out in a line I can read at a glance.
+
+And when plans change, which they will, I want to grab them and move them. No eraser required.
+
+That's the LYT Linear Calendar. I've mapped my life on a linear calendar for over a decade, mostly on paper. This year, I built the version I always wanted, and it's free.
 
 By [Linking Your Thinking](https://www.linkingyourthinking.com). Also free on the web at [lytlinearcalendar.com](https://lytlinearcalendar.com).
 
 ![A year of Knowledge Accelerator in the LYT Linear Calendar: twelve months in lines, with workshops, live sessions, sprints and monthly themes laid across them](docs/ka-2027.png)
 
+Each row is a month. Each box is a day. Twelve rows, and that's the whole year.
+
 ## Why a linear calendar
 
-Month grids chop your year into boxes, and week views hide everything past Sunday. A linear calendar puts the year in a line, so you can see how long things really are, where they overlap, and where the open space is. It helps you shift perspective, adjust your bandwidth, and keep your memories.
+Don't get rid of week view if you like it. Week view is great to see the week. But it's really bad at seeing the bigger picture. That's where the Linear Calendar helps.
+
+- **Shift perspective**: The week view keeps you thinking small. The linear calendar helps you see the big picture.
+- **Adjust your bandwidth**: Are you overbooking yourself? Do you see back-to-back or concurrent demands on your energy? When you see a lot of events clustering together, you probably need to prioritize what really matters. What can you reschedule (or re-think).
+- **Preserve your memories**: This is my favorite reason. In a single view, you have a way to remember so much of your life's context so fast.
+
+I don't know when the Linear Calendar started, but from what I can tell, I was one of the first to design them and talk about them online in 2012.
 
 Made by Nick Milo, creator of Linking Your Thinking.
 
 ![Nick Milo walking through the LYT Linear Calendar](docs/video-nick.png)
 
+## What to put on it
+
+I think of it as three layers.
+
+1. Start with life events: birthdays, anniversaries, trips, vacations.
+2. Then add your obligations: deadlines, launches, the big work commitments.
+3. Then the sneaky ones. These are efforts with no deadline that still take up room in your head, like learning a new skill or chipping away at a creative project. If you only track the things with deadlines, you'll always feel like you have more capacity than you do.
+
+Now, you might be wondering why I don't just sync this with Google Calendar.
+
+That's on purpose. I don't want every Zoom call and dentist reminder flooding in. Every date on here is one I chose to add, and that's why I can read the thing.
+
 ## What you can do
 
-- **Drag across days to add an event.** Drag to move it, drag an edge to change its length.
-- **Plan in categories.** Each gets its own color and mark, and you can show, mute or hide any of them.
-- **Keep a Sometime list** for plans that have a month but no day yet.
-- **Repeat things:** weekly, every other week, or monthly.
-- **Write a Plan and a Reflection** for any event, and Intentions and a Reflection for the whole year.
-- **Track Life Trends:** threads that run through the year, like energy, health or focus. *With the book.*
-- **See it at a glance:** where your attention went and where you were, month by month. *With the book.*
-- **Keep private events private.** Hide an event's name, or show a stand-in like "Gathering", on screen and on paper.
-- **Print a poster of your year,** with the most complete print options you'll find in any calendar app (more below).
+- **Add an event:** drag across the days and type a name.
+- **Change it:** if the dates change, I just drag it. If it runs long, I grab the end and pull.
+- **Copy it:** hold Option on a Mac, or Alt on Windows, and drag.
+- **Use categories:** each has its own color and mark. Click one to turn it off, or Command-click it (Control-click on Windows) to see only that one.
+- **Park it in Sometime** when you know the month but not the day. Most of next year is still a maybe, and now the maybes have somewhere to sit.
+- **Repeat it:** weekly, every other week, or monthly.
+- **Write about it:** a Plan and a Reflection for any event, and Intentions and a Reflection for the whole year.
+- **Keep it private:** hide an event's name, or show a stand-in like "Gathering", on screen and on paper.
 - **Pick a theme:** Play, Soft Paper or LYT Mode. It works on desktop, tablet and phone.
 
-## Printing, done properly
+## Two checks to run on your year
 
-Most apps hand you the same unwelcome system print dialog and hope for the best. The LYT Linear Calendar opens a live preview of your year on paper, with every choice beside it, so what you see is exactly what prints. Once you've used it, you'll wonder why more apps don't do this.
+- First, catch your clusters. Scan down the calendar for places where big things stack up in the same weeks. That's your early warning system for burnout.
+- Second, break your chains. Scan across for one commitment running straight into the next with no gap. We tend to assume we can roll from one intense stretch right into another. But all of us need recovery time, and a chain shows you where to put it.
+
+## Print it
+
+Hit Print, then choose color or black and white, Letter or A4, and which categories to include. You can even print a blank one to fill in by hand. Put it on your wall, or fold it into your notebook.
 
 ![The print preview: the year on a page, with the print choices beside it](docs/print-preview.png)
 
-- **Toggle categories on and off** for this print, without touching your calendar.
-- **Remove individual events:** click any event in the preview to leave it off the page. They're listed, so you can bring them back.
-- **Your calendar, or a blank one to write on,** for any year.
-- **US Letter or A4,** landscape, fitted to the page.
-- **Color, or black and white** that still reads clearly, spans and marks included.
-- **Text size** you can tune, with the actual point sizes shown.
-- **Thick or thin span lines,** and the Sometime column folded away or shown.
-- **Private events stay private:** hidden names stay hidden on paper.
-- **True colors in every PDF viewer:** gradients are printed as solid color bands, so blues stay blue even in Preview.
-- **Plain white paper,** whatever your Obsidian theme. On desktop the finished page opens in your browser to print or save as a PDF.
+You see the page before you print it. You can also:
+
+- Click an event in the preview to leave it off the page, and bring it back later.
+- Change the text size, and choose thick or thin lines.
+- Fold away the Sometime column.
+- Keep private names hidden on paper.
+
+It always prints on plain white, whatever your Obsidian theme. On a computer, the page opens in your browser, where you print it or save it as a PDF. Printing isn't available on phones and tablets.
 
 ## Your notes are the calendar
 
-Every event is a note. Nothing hides in a database, so your year stays yours: searchable, linkable and readable by any app.
+Every event is its own note. It's a plain Markdown file with a property called start for the date, and end if it runs longer than a day.
+
+So your calendar is made of the same stuff as the rest of your notes. You can link to an event. You can write inside it. And if this app disappeared tomorrow, you'd still have every one of those files. No lock-in.
 
 - Every note with a `start` date (or a `month`, for Sometime plans) shows, wherever it lives. Notes with no dates are never read or changed.
 - A new event becomes a note in the `Calendar/Linear` folder. You can change the folder in the plugin's settings.
@@ -78,7 +106,7 @@ The web app comes with example years to explore. Here are a few.
 
 ## Good to know
 
-- **With the book.** Extra mark designs and the Advanced features (hiding event names, filtering by category marks, more special marks, At a glance, Focus, Places and Life Trends) come with the *Linking Your Thinking* book: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free.
+- **With the book.** If you want a little extra, there are bonus colors and marks that come with my book, *Linking Your Thinking*, which comes out June 2027. Extra mark designs and the Advanced features (hiding event names, filtering by category marks, more special marks, At a glance, Focus, Places and Life Trends) come with it: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free.
 - **Network use.** The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. The "Pre-order the book" and "Connect LYT Pass" links open lytlinearcalendar.com and lytpass.com in your browser; after you sign in there, LYT Pass can send your unlocks back through an `obsidian://` link. The pass is checked on your device; it isn't sent anywhere or kept. Nothing else leaves your vault.
 - **Printing (desktop).** To print on plain white, the calendar saves a temporary page in your system's temp folder and opens it in your browser.
 
