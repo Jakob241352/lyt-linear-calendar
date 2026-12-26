@@ -22,7 +22,7 @@ Don't get rid of week view if you like it. Week view is great to see the week. B
 
 I don't know when the Linear Calendar started for personal use, but from what I can tell, I was one of the first to design them and talk about them online in 2012.
 
-![Nick Milo walking through the LYT Linear Calendar](docs/video-nick.png)
+[![Nick Milo walking through the LYT Linear Calendar](docs/video-nick.png)](https://www.youtube.com/watch?v=e3DavWHqM5Q)
 
 ## How to use your linear calendar
 
