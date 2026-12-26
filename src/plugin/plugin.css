@@ -37,7 +37,13 @@
 .lytlc .uoffer .ulinks button.ulink{padding-bottom:1px;margin-bottom:3px;border-bottom:1px solid currentColor}
 /* the build leaves out the shared rule (it underlines in a way the review flags), which had squeezed this link into a mark's square */
 .lytlc .mpick button.glowtog{display:block;justify-self:start;align-self:flex-start;width:fit-content;height:auto;margin:6px 0 2px;padding:4px 0 1px;font-size:12px;color:var(--muted);background:none;border:0;border-bottom:1px solid var(--faint);border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer}
-.lytlc .advhd .uwith{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted)}
+/* Advanced, until the book opens it: one solid frame, tinted from the theme's own ground */
+.lytlc .setdd .advframe{margin-top:16px;padding:0;border:1.5px solid color-mix(in srgb,#8a4fb0 40%,var(--bg));border-radius:12px;overflow:hidden;background:color-mix(in srgb,#8a4fb0 6%,var(--bg))}
+.lytlc .setdd .advframe .advhd{min-height:44px;padding:8px 14px;background:color-mix(in srgb,#8a4fb0 18%,var(--bg));color:var(--ink);border-radius:0}
+.lytlc .setdd .advframe .advhd:hover{background:color-mix(in srgb,#8a4fb0 26%,var(--bg))}
+.lytlc .advhd .uwith{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;font-weight:700}
+.lytlc .advin{padding:4px 14px 12px}
+.lytlc .advin .uoffer{border:0;border-radius:0;padding:0}
 .lytlc .setdd .advsec .advhd{width:100%}
 .lytlc .ulist{margin:8px 0 10px;padding:0 0 0 18px;font-size:13px;line-height:1.6;columns:2;column-gap:16px}
 /* in Obsidian's settings: what's yours and what isn't, marked as on LYT Pass */

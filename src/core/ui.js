@@ -1113,16 +1113,15 @@ var CHK_AFTER={
   half:function(on){ S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
 };
 function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=o[3]===true?!S.set[o[0]]:!!S.set[o[0]];   /* o[3]: the box turns something off, so it starts empty (Nick, Dec 24) */
-  c.onchange=function(){ S.set[o[0]]=o[3]===true?!c.checked:c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
+  /* a new header button can wrap the header onto a second line: the menu holds still, so the checkbox stays under the cursor */
+  c.onchange=function(){ var d=$('setdd'); if(d.classList.contains('open')&&!d.style.top)d.style.top=getComputedStyle(d).top; S.set[o[0]]=o[3]===true?!c.checked:c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
   l.appendChild(c); l.appendChild(activeDocument.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
 /* the header's free buttons, in plain view in Display (Dec 26): At a glance, Focus and Places no longer come with the book */
 var HDRBTNS=[['btnGlance','At a glance (your year, added up)','glanceBtn'],['btnFocus','Focus (where your attention went)','focusBtn'],['btnPlaces','Places (where you were)','placesBtn']];
 function hdrButtons(p){ var f=el('div','fld hdrbtns'); f.appendChild(el('div','l','Add an analysis button to the header'));
-  HDRBTNS.forEach(function(b){ CHK(f)(b.slice(0,2)); var l=f.lastChild, ic=$(b[2]).querySelector('svg').cloneNode(true); ic.setAttribute('class','hbic'); l.insertBefore(ic,l.childNodes[1]);
-    /* a new button can wrap the header onto a second line: the menu holds still, so the checkbox stays under the cursor */
-    var c=l.querySelector('input'), was=c.onchange; c.onchange=function(){ var d=$('setdd'); if(!d.style.top)d.style.top=getComputedStyle(d).top; was(); }; });
+  HDRBTNS.forEach(function(b){ CHK(f)(b.slice(0,2)); var l=f.lastChild, ic=$(b[2]).querySelector('svg').cloneNode(true); ic.setAttribute('class','hbic'); l.insertBefore(ic,l.childNodes[1]); });
   f.appendChild(el('div','small hbguide','These are all covered in the Implementation Guide.')); p.appendChild(f); }
 var TABS=[['cal','Display'],['export','Export'],['data','Import']];   /* Theme is the orb now (Dec 8) */
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
@@ -1229,7 +1228,8 @@ function openSettings(tab){
   if($('panel').classList.contains('open'))closePanel();
   setTab=tab||(setTab!=='look'&&setTab)||(S.set.stab!=='cats'&&S.set.stab!=='look'&&S.set.stab)||'cal'; S.set.stab=setTab; save();
   /* open under its own button: Categories and Calendar now sit on the left (Nick, Dec 7), Display, Export and Print on the right */
-  (function(){ var b=PF.root.querySelector('.setbar [data-tab="'+setTab+'"]'), d=$('setdd'); if(b&&b.closest('#setbar2')){ var l=b.getBoundingClientRect().left-8; d.style.left=Math.max(8,Math.min(l,activeDocument.documentElement.clientWidth-478))+'px'; d.classList.add('u-right-auto'); } else { d.style.left=''; d.style.right=''; } })();
+  (function(){ var b=PF.root.querySelector('.setbar [data-tab="'+setTab+'"]'), d=$('setdd'), bd=d.querySelector('.body'); if(d.classList.contains('open')&&bd&&bd.dataset.tab===setTab)return;   /* redrawn while open: it stays where it is */
+    if(b&&b.closest('#setbar2')){ var l=b.getBoundingClientRect().left-8; d.style.left=Math.max(8,Math.min(l,activeDocument.documentElement.clientWidth-478))+'px'; d.classList.add('u-right-auto'); } else { d.style.left=''; d.style.right=''; } })();
   setHdr();   /* measure where the pane is now: it may have moved since the last resize */
   var d=$('setdd'), wasOpen=d.classList.contains('open'), body0=d.querySelector('.body'), keepScroll=wasOpen&&body0&&body0.dataset.tab===setTab?body0.scrollTop:0;
   d.textContent='';
@@ -1244,7 +1244,6 @@ function openSettings(tab){
   seeRow(fv);
   p.appendChild(fv);
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
-  if(EXTRA||ADVOFFER)hdrButtons(p);
   if(EXTRA)EXTRA.advanced(p);
   else if(ADVOFFER&&!bonusOn())ADVOFFER(p);
   else { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
@@ -1261,6 +1260,7 @@ function openSettings(tab){
       eh.replaceChildren(svgEl(chev(S.set.expOpen?'d':'r')),el('span','','Experimental')); eh.onclick=function(){ S.set.expOpen=!S.set.expOpen; save(); openSettings('cal'); }; ex.appendChild(eh);
       if(S.set.expOpen)[['lifeOn','Life Trends']].forEach(CHK(ex)); adv.appendChild(ex); }
     p.appendChild(adv); }
+  if(EXTRA||ADVOFFER)hdrButtons(p);   /* below Advanced (Dec 26) */
   /* Your data lives in Display now, not under Import (Nick, Dec 16) */
   if(PF.canExport){   /* the web only (Dec 24): in a vault, clearing would have moved every dated note to the trash */
   var fd=el('div','fld');fd.appendChild(el('div','l','Your data'));

@@ -84,16 +84,20 @@ OFFER = function (pk, c, onPick, mark) {
   pk.appendChild(n);
 };
 
-/* Display's Advanced section, until the book opens it */
+/* Display's Advanced section, until the book opens it: one frame around all of it, as on the web, and "Comes with the book" said once, on its bar */
 ADVOFFER = function (p) {
-  var adv = el('div', 'fld advsec'), h = el('button', 'advhd'); h.type = 'button'; h.setAttribute('aria-expanded', !!S.set.advOpen);
-  h.replaceChildren(svgEl(chev(S.set.advOpen ? 'd' : 'r')), el('span', '', 'Advanced'), el('span', 'uwith', 'Comes with the book'));
-  h.onclick = function () { S.set.advOpen = !S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(h); p.appendChild(adv);
-  if (S.set.noNames) CHK(adv)(['noNames', 'Hide all event names (so you see only marks and lines)']);
-  if (!S.set.advOpen) return;
-  var l = el('ul', 'ulist'); ADVNAMES.forEach(function (t) { l.appendChild(el('li', '', t)); }); adv.appendChild(l);
-  var n = el('div', 'uoffer'); n.appendChild(el('div', 'uhead', 'These come with the book, any edition.')); askForm(n, false, function () { openSettings('cal'); }, function () { openSettings('cal'); }); adv.appendChild(n);
+  var open = !!S.set.advOpen, adv = el('div', 'advsec advframe'), h = el('button', 'advhd'), w = el('span', 'uwith'), again = function () { openSettings('cal'); };
+  h.type = 'button'; h.setAttribute('aria-expanded', open); w.appendChild(svgEl(LOCK)); w.appendChild(activeDocument.createTextNode('Comes with the book'));
+  h.replaceChildren(svgEl(chev(open ? 'd' : 'r')), el('span', '', 'Advanced'), w);
+  h.onclick = function () { S.set.advOpen = !open; save(); again(); }; adv.appendChild(h); p.appendChild(adv);
+  if (!open && !S.set.noNames) return;
+  var bd = el('div', 'advin'); adv.appendChild(bd);
+  if (S.set.noNames) CHK(bd)(['noNames', 'Hide all event names (so you see only marks and lines)']);
+  if (!open) return;
+  var l = el('ul', 'ulist'); ADVNAMES.forEach(function (t) { l.appendChild(el('li', '', t)); }); bd.appendChild(l);
+  var n = el('div', 'uoffer'); askForm(n, false, again, again); bd.appendChild(n);
 };
+var LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
 /* Obsidian's settings (Nick, Dec 25: it wasn't clear what's unlocked). First what's open and what isn't, with LYT Pass's own words and marks; then the ways to open the rest; Reset last */
 var PARTS = [['Book colors', 'Purple light, Golden hour, Cosmic blue and Cosmic pink', bonusOn, 'Any edition'],

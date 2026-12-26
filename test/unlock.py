@@ -85,6 +85,7 @@ with sync_playwright() as p:
   pg=start(json.loads(json.dumps(mine))); was=notes(pg); check('without the book: no extra buttons, and the year is showing',not any(hid(pg)) and pg.locator('#year .day').count()>300,hid(pg))
   display(pg); check('Advanced says what it holds and how to open it','Comes with the book' in pg.inner_text('.advsec') and pg.locator('.ulist li').count()==4 and pg.locator('.advsec .uoffer').count()==1); check('hidden names stay hidden, and can be shown again',pg.locator('.advsec input[type=checkbox]').count()==1 and pg.locator('.advsec input[type=checkbox]').is_checked())
   if SH: pg.locator('.setdd').screenshot(path=SH+'/plug-adv.png')
+  check('Advanced is one frame, and says it comes with the book once',pg.inner_text('.advframe').lower().count('with the book')==1 and pg.locator('.advframe .uoffer').count()==1 and pg.locator('.advframe').evaluate("e=>e.compareDocumentPosition(document.querySelector('.hdrbtns'))&4"))
   pg.locator('.advsec input[type=checkbox]').click(); pg.wait_for_timeout(150); d=disk(pg); check('what was on is remembered',sorted(d['set']['advWas'])==sorted(ADV) and not d['set']['noNames'],d['set'].get('advWas'))
   pg=start(d); check('still off after a restart',not any(hid(pg)) and sorted(disk(pg)['set'].get('advWas',ADV))==sorted(ADV)); display(pg); paste(pg,mint(pg,['book'])); pg.wait_for_timeout(200); d=disk(pg)
   check('any edition opens Advanced and brings it all back',all(d['set'][k] for k in ADV) and 'advWas' not in d['set'] and all(hid(pg)),hid(pg)); check('the usual Advanced section is there',pg.locator('.advsec .uoffer').count()==0 and pg.locator('.advsec input[type=checkbox]').count()>=7 and pg.locator('.hdrbtns input').count()==3 and pg.locator('.advsec',has_text='Places button').count()==0)
@@ -105,6 +106,10 @@ with sync_playwright() as p:
   for t in ('play','paper','dark'):
     pg=start(theme=t); card(pg); pg.locator('.mpick .locked').first.click(); paste(pg,'12345')
     if SH: pg.locator('.uoffer').screenshot(path=SH+'/plug-%s.png'%t)
+  if SH:
+    for t in ('play','paper','dark'):
+      pg=start({'folder':'Linear','set':{'advOpen':True}},theme=t); display(pg); pg.wait_for_timeout(200); pg.locator('.setdd').screenshot(path=SH+'/adv-%s.png'%t)
+    pg.click('.advhd'); pg.wait_for_timeout(200); pg.locator('.setdd').screenshot(path=SH+'/adv-shut.png')
   pg=start(w=390,phone=True); card(pg); pg.locator('.mpick .locked').first.click(); r=pg.locator('.uoffer').bounding_box(); check('it fits a phone',r['x']>=0 and r['x']+r['width']<=390,r)
   if SH: pg.locator('.uoffer').scroll_into_view_if_needed(); pg.screenshot(path=SH+'/plug-phone.png')
   check('nothing was sent anywhere',not [u for u in out if 'fonts.g' not in u],out[:3]); check('no page errors',not errs,errs); print('ALL PASS',n)
