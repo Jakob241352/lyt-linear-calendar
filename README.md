@@ -22,11 +22,9 @@ Don't get rid of week view if you like it. Week view is great to see the week. B
 
 I don't know when the Linear Calendar started, but from what I can tell, I was one of the first to design them and talk about them online in 2012.
 
-Made by Nick Milo, creator of Linking Your Thinking.
-
 ![Nick Milo walking through the LYT Linear Calendar](docs/video-nick.png)
 
-## What to put on it
+## How to use your linear calendar
 
 I think of it as three layers.
 
@@ -38,7 +36,7 @@ Now, you might be wondering why I don't just sync this with Google Calendar.
 
 That's on purpose. I don't want every Zoom call and dentist reminder flooding in. Every date on here is one I chose to add, and that's why I can read the thing.
 
-## What you can do
+## What you can do with your linear calendar
 
 - **Add an event:** drag across the days and type a name.
 - **Change it:** if the dates change, I just drag it. If it runs long, I grab the end and pull.
@@ -53,10 +51,10 @@ That's on purpose. I don't want every Zoom call and dentist reminder flooding in
 
 ## Two checks to run on your year
 
-- First, catch your clusters. Scan down the calendar for places where big things stack up in the same weeks. That's your early warning system for burnout.
-- Second, break your chains. Scan across for one commitment running straight into the next with no gap. We tend to assume we can roll from one intense stretch right into another. But all of us need recovery time, and a chain shows you where to put it.
+- **First, catch your clusters.** Scan down the calendar for places where big things stack up in the same weeks. That's your early warning system for burnout.
+- **Second, break your chains.** Scan across for one commitment running straight into the next with no gap. We tend to assume we can roll from one intense stretch right into another. But all of us need recovery time, and a chain shows you where to put it.
 
-## Print it
+## Amazingly robust printing options
 
 Hit Print, then choose color or black and white, Letter or A4, and which categories to include. You can even print a blank one to fill in by hand. Put it on your wall, or fold it into your notebook.
 
@@ -71,7 +69,7 @@ You see the page before you print it. You can also:
 
 It always prints on plain white, whatever your Obsidian theme. On a computer, the page opens in your browser, where you print it or save it as a PDF. Printing isn't available on phones and tablets.
 
-## Your notes are the calendar
+## Every event is just a note
 
 Every event is its own note. It's a plain Markdown file with a property called start for the date, and end if it runs longer than a day.
 
@@ -110,6 +108,8 @@ The web app comes with example years to explore. Here are a few.
 - **With the book.** If you want a little extra, there are bonus colors and marks that come with my book, *Linking Your Thinking*, which comes out June 2027. Extra mark designs and the Advanced features (hiding every event name at once, filtering by category marks, more special marks and Life Trends) come with it: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free. The extras need a purchase (the Linking Your Thinking book) and a free LYT Pass account, which uses your email address. The majority of the calendar needs neither.
 - **Network use.** The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. The "Pre-order the book" and "Connect LYT Pass" links open lytlinearcalendar.com and lytpass.com in your browser; after you sign in there, LYT Pass can send your unlocks back through an `obsidian://` link. The settings also link to the book on Amazon, this page's issues and our email address. The pass is checked on your device; it isn't sent anywhere or kept. Nothing else leaves your vault.
 - **Printing (desktop).** To print on plain white, the calendar saves a temporary page in your system's temp folder and opens it in your browser.
+
+Made by Nick Milo, creator of Linking Your Thinking.
 
 ## Building
 
