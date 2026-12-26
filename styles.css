@@ -149,6 +149,14 @@
 .lytlc:not(#lytlc-x) .day.today{background:var(--sel);font-weight:800}
 .lytlc:not(#lytlc-x) .day.today .num{box-shadow:0 0 0 2px var(--accent);padding:1px 3px;margin-top:-2px}
 .lytlc:not(#lytlc-x) .day.nil{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hair) 3px 4px);cursor:default}
+.lytlc:not(#lytlc-x) .year.wk .day.nil{background:none;border-left-color:transparent}
+.lytlc:not(#lytlc-x) .year.wk .day:not(.nil)+.day.nil{border-left-color:var(--hair)}
+.lytlc:not(#lytlc-x) .year.wk>.heads{font-size:11px;font-weight:600;color:var(--muted)}
+.lytlc:not(#lytlc-x) .heads .hwe{color:var(--title);font-weight:800}
+.lytlc:not(#lytlc-x) .year.wk .mrow.ystart::before{padding-left:4px;font-size:13px;letter-spacing:.02em}
+.lytlc:not(#lytlc-x) .wkbar{position:absolute;left:0;right:0;top:-30px;height:28px;line-height:28px;display:grid;pointer-events:none;color:var(--bg);font-size:11px;font-weight:600;text-align:center}
+.lytlc:not(#lytlc-x) .wkbar .hwe{font-weight:800}
+.lytlc:not(#lytlc-x) .wkbar div:not(.hwe){opacity:.7}
 .lytlc:not(#lytlc-x) .band{grid-row:1/-1;pointer-events:none;background:var(--band);z-index:1}
 .lytlc:not(#lytlc-x) .band.hov{background:var(--band-h)}
 .lytlc:not(#lytlc-x) .seg,.lytlc:not(#lytlc-x) .trace{z-index:2}

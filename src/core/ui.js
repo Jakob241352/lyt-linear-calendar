@@ -132,8 +132,8 @@ function printDoc(o){ var bw=!!o.bw;
     '.pr-sheet .some .add,.pr-sheet .sfold .sar,.pr-sheet .yfold,.pr-sheet .plegend{display:none!important}.pr-sheet .sfold{pointer-events:none}'+
     '.pr-sheet .year,.pr-sheet .pr-body,.pr-sheet main{overflow:hidden!important;scrollbar-width:none}.pr-sheet ::-webkit-scrollbar{display:none}.pr-sheet .seg.old{opacity:1!important}.pr-sheet .day.today{background:transparent!important;font-weight:inherit}.pr-sheet .day.today .num{box-shadow:none!important;padding:0;margin:0}'+
     '.pr-sheet .day{font-size:calc(12px*(1 + (var(--ts,1) - 1)*.5))!important}.pr-sheet .mname{font-size:calc(15px*var(--ts,1))!important}.pr-sheet .seg .lab,.pr-sheet .sch span:last-child{font-size:calc(13px*var(--ts,1))!important}.pr-sheet .lab.route{font-size:calc(11px*var(--ts,1))!important}.pr-sheet .etag{font-size:calc(9.5px*var(--ts,1))!important}'+
-    '.pr-sheet.blank .pr-body .year{height:100%;display:flex;flex-direction:column}.pr-sheet.blank .mrow{flex:1 1 0;min-height:0!important;grid-template-rows:20px 1fr!important}.pr-sheet .day.nil{background:#f1f1f1!important;background-image:none!important}.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow{min-height:46px}'+
-    (o.thick?'.pr-sheet .seg .bar i{height:4px!important;border-radius:2px}':'')+(o.someMin!==false?'.pr-sheet .year>.heads{display:none!important}':'')+(bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
+    '.pr-sheet.blank .pr-body .year{height:100%;display:flex;flex-direction:column}.pr-sheet.blank .mrow{flex:1 1 0;min-height:0!important;grid-template-rows:20px 1fr!important}.pr-sheet .day.nil{background:#f1f1f1!important;background-image:none!important}.pr-sheet .year.wk .day.nil{background:none!important}.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow{min-height:46px}'+
+    (o.thick?'.pr-sheet .seg .bar i{height:4px!important;border-radius:2px}':'')+(o.someMin!==false?'.pr-sheet .year:not(.wk)>.heads{display:none!important}':'')+(bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
   return {css:css,P:P,W:W,H:H,y:y,bw:bw,defs:defs?defs.outerHTML:'',body:'<div class="pr-sheet'+(bw?' bw':'')+(o.blank?' blank':'')+'" style="--ts:'+(o.ts||1)+'">'+(o.shapes===false?'':coverArt(bw,W,H))+'<div class="pr-head"><b>'+y+'</b><span>LYT Linear Calendar</span></div><div class="pr-body">'+html+'</div><div class="pr-foot">'+(o.shapes===false?'':'')+'<b>Linking Your Thinking</b>'+legend+'</div></div>'}; }
 /* In Obsidian (Nick, Dec 18): printing the app's own window put the window's color (a theme's colorful frame) in the page margins, and no CSS reaches that.
    So the finished preview is saved as a page of its own and opened in the web browser, which prints it on plain white. Falls back to the window if it can't. */
@@ -505,7 +505,7 @@ function bands(a,b,cls){
     var m=+row.dataset.m, ry=+row.dataset.y, r0=+row.dataset.d0||1, r1=Math.min(+row.dataset.d1||31,new Date(ry,m+1,0).getDate()), first=iso(new Date(ry,m,r0)), last=iso(new Date(ry,m,r1));
     if(hi<first||lo>last)return;
     var d1=parse(lo<first?first:lo).getDate(), d2=parse(hi>last?last:hi).getDate();
-    var x=el('div','band'+(cls?' '+cls:''));x.style.gridColumn=(d1-r0+2)+' / '+(d2-r0+3);row.appendChild(x);
+    var x=el('div','band'+(cls?' '+cls:''));var ld=+row.dataset.lead||0; x.style.gridColumn=(d1-r0+2+ld)+' / '+(d2-r0+3+ld);row.appendChild(x);
   });
 }
 function paintRange(a,b){ bands(a,b); if(a)bands(null,null,'hov'); }
@@ -1110,7 +1110,8 @@ var CHK_AFTER={
   oneColor:function(){ openSettings('cal'); },
   moreMarks:function(on){ if(!on){ var ks=kindSel().filter(function(k){ return !KINDS[k].more; }); S.set.kindOnly=ks.length?ks:null; } renderCats(); },
   kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); },
-  half:function(on){ S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
+  align:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); openSettings('cal'); } },   /* one shape at a time */
+  half:function(on){ if(on&&S.set.align){ S.set.align=false; openSettings('cal'); } S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
 };
 function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=o[3]===true?!S.set[o[0]]:!!S.set[o[0]];   /* o[3]: the box turns something off, so it starts empty (Nick, Dec 24) */
   /* a new header button can wrap the header onto a second line: the menu holds still, so the checkbox stays under the cursor */
@@ -1240,7 +1241,7 @@ function openSettings(tab){
   var p=el('div','body');p.dataset.tab=setTab;p.setAttribute('role','tabpanel');d.appendChild(p);
   if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
-  [['scroll','Activate scrolling months'],['lineColor','Turn off colorful spans',null,true],['weekends','Unshade the weekends',null,true],['condensed','Make events take up two lines',null,true],['past','Fade past events']].concat((EXTRA||(ADVOFFER&&!bonusOn()))&&S.notes.some(function(n){ return !!n.hide; })?[['showPriv','Show the real names of private events']]:[]).forEach(CHK(fv));
+  [['scroll','Activate scrolling months'],['lineColor','Turn off colorful spans',null,true],['align','Line up the weekends'],['weekends','Unshade the weekends',null,true],['condensed','Make events take up two lines',null,true],['past','Fade past events']].concat((EXTRA||(ADVOFFER&&!bonusOn()))&&S.notes.some(function(n){ return !!n.hide; })?[['showPriv','Show the real names of private events']]:[]).filter(function(o){ return o[0]!=='align'||!(typeof SP!=='undefined'&&SP); }).forEach(CHK(fv));   /* a special calendar is laid out by hand, so its weekends stay put */
   seeRow(fv);
   p.appendChild(fv);
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */

@@ -47,6 +47,7 @@ That's on purpose. I don't want every Zoom call and dentist reminder flooding in
 - **See where your year goes:** At a glance adds it up, Focus marks what had your attention, and Places shows where you were. Turn them on in Display.
 - **Write about it:** a Plan and a Reflection for any event, and Intentions and a Reflection for the whole year.
 - **Keep it private:** hide an event's name, or show a stand-in like "Gathering", on screen and on paper.
+- **Line up the weekends:** start each month under its own weekday, so Saturdays and Sundays stack down the year. Turn it on in Display.
 - **Pick a theme:** Play, Soft Paper or LYT Mode. It works on desktop, tablet and phone.
 
 ## Two checks to run on your year

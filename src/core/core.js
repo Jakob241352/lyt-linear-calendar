@@ -195,8 +195,13 @@ function effortsOf(cid){ return effortsAll().filter(function(e){ return e.cat===
 
 /* ---------- year grid ---------- */
 var Y;
+/* Line up the weekends (Dec 26, Display): each month starts under its own weekday, so Saturdays and Sundays stack down the year. leadOf is how many
+   blank days come before the 1st; 37 columns fit any month (6 blank + 31). Weeks run Monday to Sunday, so every weekend is one stripe. The half-month shape doesn't use it */
+var WKCOLS=37;
+function wkOn(){ return !!S.set.align&&!S.set.half; }
+function leadOf(y,m){ return wkOn()?(new Date(y,m,1).getDay()+6)%7:0; }
 function segsFor(y,m,d0,d1){
-  d0=d0||1; var len=new Date(y,m+1,0).getDate(); d1=Math.min(d1||31,len);
+  d0=d0||1; var len=new Date(y,m+1,0).getDate(); d1=Math.min(d1||31,len); var LEAD=leadOf(y,m), dR=wkOn()?WKCOLS-LEAD:d1, dL=d0-LEAD;   /* names may run into the blank days on either side */
   var first=iso(new Date(y,m,d0)), last=iso(new Date(y,m,d1));
   var out=[];
   S.notes.forEach(function(n){
@@ -251,7 +256,7 @@ function segsFor(y,m,d0,d1){
     else if(s.n.wrap&&s.one){ s.nw=true; var d1l=labDays(s); s.nw=!out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+d1l-1; }); }
     if(!s.lv&&s.n.wrap&&s.one&&!s.nw&&tagSplit(ttl(s.n),s.n)){ s.w3=false; var w2d=labDays(s); s.w3=true; var w3d=labDays(s); s.w3=out.some(function(o){ return o!==s&&o.a>s.a+w3d-1&&o.a<=s.a+w2d-1; }); }
     var lo=s.one||s.out, e0=s.out?s.b:s.a, w=lo?labDays(s)-(s.out?0:1):0;
-    var over=lo&&e0+w>d1&&someFull, crowd=lo&&(over||out.some(function(o){ return o!==s&&o.a>e0&&o.a<=e0+w+(s.lv||(s.n.wrap&&!s.nw)?1:0); }))   /* a wrapped title that ends right at the next event's day goes left, so the next can share its line (Nick, Dec 10) */, canL=lo&&s.a-w>=d0;
+    var over=lo&&e0+w>dR&&someFull, crowd=lo&&(over||out.some(function(o){ return o!==s&&o.a>e0&&o.a<=e0+w+(s.lv||(s.n.wrap&&!s.nw)?1:0); }))   /* a wrapped title that ends right at the next event's day goes left, so the next can share its line (Nick, Dec 10) */, canL=lo&&s.a-w>=dL;
     for(;;i++){
       var rp=span_(s), lp=lo?span_(s,'l'):null;
       var h=rows(s);
@@ -464,12 +469,13 @@ function renderYear0(){
   var cw=PF.root.querySelector('.day[data-date]'); if(cw&&cw.offsetWidth)COLW=cw.offsetWidth;
   if(!S.set.scroll||Y==null)Y=S.year; $('ylab').textContent=Y;
   var root=$('year');root.textContent='';
-  var HALF=!!S.set.half, NC=HALF?16:31, COLS='44px repeat('+NC+',minmax(0,1fr)) '+(S.set.someMin?'34px':'var(--somew,150px)'); PF.root.style.setProperty('--somew',Math.max(90,Math.min(480,S.set.someW||150))+'px');
+  var HALF=!!S.set.half, WK=wkOn(), NC=HALF?16:WK?WKCOLS:31, COLS='44px repeat('+NC+',minmax(0,1fr)) '+(S.set.someMin?'34px':'var(--somew,150px)'); PF.root.style.setProperty('--somew',Math.max(90,Math.min(480,S.set.someW||150))+'px');
   root.classList.toggle('scrolly',!!S.set.scroll);
-  root.classList.toggle('half',HALF); root.classList.toggle('cond',!!S.set.condensed);
+  root.classList.toggle('half',HALF); root.classList.toggle('wk',WK); root.classList.toggle('cond',!!S.set.condensed);
   root.style.setProperty('--ho',Math.max(0,Math.round(COLW/2-5.5))+'px');
   var h=el('div','heads');h.style.gridTemplateColumns=COLS;h.appendChild(el('div'));
-  for(var i=1;i<=NC;i++)h.appendChild(el('div'));
+  function letters(box,on){ for(var i=1;i<=NC;i++)box.appendChild(el('div',on&&(i%7===0||i%7===6)?'hwe':'',on?'SMTWTFS'.charAt(i%7):'')); }   /* M T W T F S S over the columns */
+  letters(h,WK&&!S.set.scroll);
   function someFold(lab){   /* the Sometime column folds to a sliver: a quiet ‹ to fold, › to open */
     var b=el('button','sfold'); var sar=el('span','sar'); sar.setAttribute('aria-hidden','true'); sar.appendChild(svgEl(chev(S.set.someMin?'r':'l',14))); b.replaceChildren.apply(b,(lab&&!S.set.someMin?[activeDocument.createTextNode(((typeof SP!=='undefined'&&SP&&SP.someLabel)||'Sometime')+' ')]:[]).concat([sar]));
     b.title=S.set.someMin?'Show the Sometime column':'Fold the Sometime column'; b.setAttribute('aria-expanded',!S.set.someMin); b.setAttribute('aria-label',b.title);
@@ -479,8 +485,8 @@ function renderYear0(){
   h.appendChild(sl); root.appendChild(h);
   var BANDS=HALF?[[1,15],[16,31]]:[[1,31]];
   monthsToDraw().forEach(function(mm){ var yy=mm[0], m=mm[1]; BANDS.forEach(function(bd,bi){
-    var d0=bd[0], d1=bd[1], off=d0-1;
-    var row=el('div','mrow'+(bi?' h2':''));row.dataset.m=m;row.dataset.y=yy;row.dataset.k=yy+'-'+m+'-'+bi;if(S.set.scroll&&m===0&&!bi){ row.classList.add('ystart'); var yf=someFold(false); yf.classList.add('yfold'); yf.style.width=S.set.someMin?'34px':'150px'; row.appendChild(yf); }if(S.set.scroll&&yy%2)row.classList.add('yodd');row.dataset.d0=d0;row.dataset.d1=d1;row.style.gridTemplateColumns=COLS;
+    var d0=bd[0], d1=bd[1], lead=leadOf(yy,m), off=d0-1-lead;
+    var row=el('div','mrow'+(bi?' h2':''));row.dataset.m=m;row.dataset.y=yy;row.dataset.k=yy+'-'+m+'-'+bi;if(S.set.scroll&&m===0&&!bi){ row.classList.add('ystart'); var yf=someFold(false); yf.classList.add('yfold'); yf.style.width=S.set.someMin?'34px':'150px'; row.appendChild(yf); if(WK){ var wb=el('div','wkbar'); wb.setAttribute('aria-hidden','true'); wb.style.gridTemplateColumns=COLS; wb.appendChild(el('div')); letters(wb,true); row.appendChild(wb); } }if(S.set.scroll&&yy%2)row.classList.add('yodd');row.dataset.d0=d0;row.dataset.d1=d1;row.dataset.lead=lead;row.style.gridTemplateColumns=COLS;
     var len=new Date(yy,m+1,0).getDate();
     var L=segsFor(yy,m,d0,d1);
     if(drag&&drag.orig&&drag.lanes){   // rows hold their height during a drag; the lifted item may overlap others
@@ -494,9 +500,9 @@ function renderYear0(){
     row.dataset.lanes=L.lanes;   /* a drag freezes each row at this many lanes (the template no longer says repeat(N), Dec 15) */
     row.style.gridTemplateRows='24px '+lT.join(' ')+(gl?' '+(gl*6)+'px':'')+' minmax(4px,auto)';   /* the last track grows when the Sometime Sidebar holds more than the days need (Nick, Dec 2) */
     var nm=el('div','mname',bi?'':MN[m]);nm.dataset.m=m;nm.dataset.ym=yy+'-'+pad(m+1);if(S.set.scroll&&!bi&&(m===0||(SCR&&yy*12+m===SCR.from)))nm.appendChild(el('span','myr num',yy));row.appendChild(nm);
-    for(var d=d0;d<d0+NC;d++){
+    for(var d=d0-lead;d<d0-lead+NC;d++){
       var c=el('div','day');c.style.gridColumn=(d-off+1);
-      if(d>len||d>d1){c.classList.add('nil');row.appendChild(c);continue;}
+      if(d<d0||d>len||d>d1){c.classList.add('nil');row.appendChild(c);continue;}
       var ds=yy+'-'+pad(m+1)+'-'+pad(d), wd=new Date(yy,m,d).getDay();
       c.dataset.date=ds;c.title=nice(ds);
       if(S.set.weekends&&(wd===0||wd===6))c.classList.add('we');
