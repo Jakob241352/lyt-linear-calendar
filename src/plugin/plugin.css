@@ -50,6 +50,7 @@
 .lytlc .ulist{margin:8px 0 10px;padding:0 0 0 18px;font-size:13px;line-height:1.6;columns:2;column-gap:16px}
 /* in Obsidian's settings: the author's note, under the heading */
 .lcal-note{padding:0 var(--size-4-4,16px) var(--size-4-4,16px);color:var(--text-normal);font-size:calc((var(--font-ui-small,13px) + var(--font-ui-medium,15px))/2);line-height:1.55}
+.lcal-note:not(.lcal-help){padding-left:calc(var(--size-4-4,16px)*2);padding-right:calc(var(--size-4-4,16px)*2)}   /* a letter: set in a little from the rows */
 .lcal-help{padding-top:var(--size-4-4,16px);font-size:var(--font-ui-smaller);line-height:1.5}
 .lcal-note p{margin:0 0 .8em;white-space:pre-line}.lcal-note p:last-child{margin-bottom:0}
 /* in Obsidian's settings: what's yours and what isn't, marked as on LYT Pass */

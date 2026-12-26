@@ -103,17 +103,21 @@ var LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="
 var PARTS = [['Book colors', 'Purple light, Golden hour, Cosmic blue and Cosmic pink', bonusOn, 'Any edition'],
   ['Advanced features', 'Hiding event names, filtering by category marks, more category marks and Life Trends', bonusOn, 'Any edition'],
   ['Hardcover colors', 'Citrus, Ink, Terracotta, and X’s and O’s', hardOn, 'Hardcover']];
-/* the author's note, word for word: please don't reword it. Shown until everything is open */
-var NOTE = ['I hope this does not seem like too strange of a request but I have just spent the past 7 years of my life working on Linking Your Thinking. It has culminated in the Linking Your Thinking book and I truly believe it is a perfect book for anyone who uses Obsidian.',
+/* the author's note, word for word: please don't reword it. Shown until everything is open. A paragraph is text, or a list where [text, link] is a link */
+var NOTE = [['I hope this does not seem like too strange of a request but I have just spent the past 7 years of my life working on Linking Your Thinking. It has culminated in ', ['the Linking Your Thinking book', 'https://www.amazon.com/dp/1668224909'], ' and I truly believe it is a perfect book for anyone who uses Obsidian.'],
   'I\'m providing extra colors and advanced features for those of you who may be so kind as to pre-order the book. When you do that, you are supporting me, lifting my spirits, and ensuring that I continue to add even more advanced features to lovingly crafted tools like this one.', 'Thank you,\nNick'];
-/* and at the very bottom, always there: where to go for help. Also word for word; [text, link] is a link */
+/* and at the very bottom, always there: where to go for help. Also word for word */
 var HELP = ['For any trouble accessing your bonuses, please email ', ['hello@linkingyourthinking.com', 'mailto:hello@linkingyourthinking.com'], '. (I am new at a lot of this stuff, and if you happen to have a poor experience, I\'m sorry and ask for your patience.) For any bug-related issues, please go to the ', ['GitHub page', 'https://github.com/nickmilo/lyt-linear-calendar/issues'], ' (as usual with Obsidian plugins) and submit an issue there.'];
 var PASTE = false;   /* the paste box: only after Connect, when it can be of use (Nick, Dec 25: a "Paste instead" button said nothing) */
 /* why it's theirs (Nick, Dec 25). Any edition opens the first two, so those say the book */
 function why(hard) { return hard ? S.unlockHard ? 'the hardcover' : 'a code' : S.unlockAny || S.unlockHard ? 'the book' : 'a code'; }
+function linked(box, parts) {
+  var p = box.appendChild(el('p'));
+  parts.forEach(function (t) { if (typeof t === 'string') { p.appendChild(activeDocument.createTextNode(t)); return; } var l = p.appendChild(el('a', 'external-link', t[0])); l.href = t[1]; l.target = '_blank'; l.rel = 'noopener'; });
+}
 function bookSettings(c, again) {
   new obsidian.Setting(c).setName(!hardOn() ? 'Unlock more by pre-ordering my book' : S.unlockHard ? 'Unlocked with a book order' : 'Unlocked').setHeading();   /* one heading for all of it (Nick, Dec 25) */
-  if (!hardOn()) { var note = c.appendChild(el('div', 'lcal-note')); NOTE.forEach(function (t) { note.appendChild(el('p', '', t)); }); }
+  if (!hardOn()) { var note = c.appendChild(el('div', 'lcal-note')); NOTE.forEach(function (t) { linked(note, [].concat(t)); }); }
   PARTS.forEach(function (x) { var on = x[2](), s = new obsidian.Setting(c).setName(x[0]).setDesc(x[1]); s.controlEl.appendChild(el('span', on ? 'lcal-own is-yours' : 'lcal-own', on ? '✓ Yours with ' + why(x[2] === hardOn) : x[3])); });
   var any = bonusOn(), key = '';
   function said(t) { if (t) { new obsidian.Notice(t); return; } PASTE = false; new obsidian.Notice(opened()); if (VIEW) refresh(); again(); }
@@ -128,6 +132,5 @@ function bookSettings(c, again) {
   }
   if (any) new obsidian.Setting(c).setName('Reset').setDesc('Locks all of this again in this vault. Your notes and settings stay as they are.')
     .addButton(function (b) { b.setButtonText('Reset').onClick(function () { ownReset(); new obsidian.Notice('Locked again.'); again(); }); });
-  var help = c.appendChild(el('div', 'lcal-note lcal-help')).appendChild(el('p'));
-  HELP.forEach(function (t) { if (typeof t === 'string') { help.appendChild(activeDocument.createTextNode(t)); return; } var l = help.appendChild(el('a', 'external-link', t[0])); l.href = t[1]; l.target = '_blank'; l.rel = 'noopener'; });
+  linked(c.appendChild(el('div', 'lcal-note lcal-help')), HELP);
 }
