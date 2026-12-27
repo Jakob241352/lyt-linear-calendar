@@ -202,7 +202,7 @@ var WKCOLS=37;
    On paper the print window decides: PAPERV is the room on the sheet, {w, h, ts}, when it's printing this way */
 var PAPERV=null;
 function vertOn(){ return (PRINTING?!!PAPERV:!!S.set.vert)&&!(typeof SP!=='undefined'&&SP); }
-function wkOn(){ return vertOn()||(!!S.set.align&&!S.set.half); }
+function wkOn(){ return !!S.set.align&&(vertOn()||!S.set.half); }
 function leadOf(y,m){ return wkOn()?(new Date(y,m,1).getDay()+6)%7:0; }
 function segsFor(y,m,d0,d1){
   d0=d0||1; var len=new Date(y,m+1,0).getDate(); d1=Math.min(d1||31,len); var LEAD=leadOf(y,m), dR=wkOn()?WKCOLS-LEAD:d1, dL=d0-LEAD;   /* names may run into the blank days on either side */
@@ -581,11 +581,12 @@ function renderYear0(){
 function turnSync(){ var b=$('turnBtn'); if(!b||PRINTING)return; var v=vertOn(); b.hidden=!(S.set.btnVert&&bonusOn())||(typeof SP!=='undefined'&&!!SP); b.setAttribute('aria-pressed',v); b.title=v?'Turn the year horizontal':'Turn the year vertical'; }
 function renderVert(root){
   ['scrolly','half','cond'].forEach(function(k){ root.classList.remove(k); }); root.classList.add('wk'); root.classList.toggle('scrolly',!!S.set.scroll);
-  var top=(typeof topLine==='function')?topLine():110, DH=Math.max(20,Math.min(32,Math.floor((PF.vh()-Math.max(0,top)-70)/WKCOLS))), LH=13, MW=(Math.max(1140,root.clientWidth||0)-24)/12, ROWS='26px repeat('+WKCOLS+','+DH+'px) auto', box=null, yr=null;
+  var WK=wkOn(), NR=WK?WKCOLS:31;   /* weekends lined up: 37 lines, each a weekday. Otherwise 31, each a day of the month (Dec 27) */
+  var top=(typeof topLine==='function')?topLine():110, DH=Math.max(20,Math.min(32,Math.floor((PF.vh()-Math.max(0,top)-70)/NR))), LH=13, MW=(Math.max(1140,root.clientWidth||0)-24)/12, ROWS='26px repeat('+NR+','+DH+'px) auto', box=null, yr=null;
   var FS=11, MINF=PRINTING?6:9.5, NW=PRINTING?17:20, some={}, most=0, SP0=0;
   if(PRINTING){   /* paper: the 37 lines fill the sheet, and the names take what a line can hold */
     if(!PAPERV.blank)S.notes.forEach(function(n){ if(!n.start&&n.month&&+n.month.slice(0,4)===Y&&visible(n)){ some[n.month]=(some[n.month]||0)+1; most=Math.max(most,some[n.month]); } });
-    SP0=!most?0:S.set.someMin?20:12+most*22; DH=Math.max(10,(PAPERV.h-28-SP0)/WKCOLS); MW=(PAPERV.w-24)/12; FS=Math.max(6,Math.min(DH-4.5,10.5*PAPERV.ts)); LH=Math.ceil(FS*1.15*10)/10; ROWS='26px repeat('+WKCOLS+','+DH+'px)'+(most?' auto':' 0px'); }
+    SP0=!most?0:S.set.someMin?20:12+most*22; DH=Math.max(10,(PAPERV.h-28-SP0)/NR); MW=(PAPERV.w-24)/12; FS=Math.max(6,Math.min(DH-4.5,10.5*PAPERV.ts)); LH=Math.ceil(FS*1.15*10)/10; ROWS='26px repeat('+NR+','+DH+'px)'+(most?' auto':' 0px'); }
   ['--vfs','--vlh'].forEach(function(k,i){ if(PRINTING)root.style.setProperty(k,[FS,LH][i]+'px'); else root.style.removeProperty(k); });
   root.classList.toggle('nosome',PRINTING&&!most);
   root.style.setProperty('--vday',DH+'px');
@@ -594,8 +595,8 @@ function renderVert(root){
   /* full size if it fits in the days it may use; otherwise a little smaller, step by step, so words stay whole. rows: how many days it may cover */
   function fitName(t,w,rows){ for(var f=FS;;f-=.5){ if(f<MINF)f=MINF; var L=lines(t,w,f), lh=f===11?13:Math.ceil(f*11.5)/10, need=L.n*lh<=DH?1:Math.ceil((L.n*lh+Math.max(0,(DH-lh)/2)-1)/DH); if((!L.wide&&need<=rows)||f<=MINF)return {f:f,lh:lh,n:L.n,rows:Math.max(1,Math.min(rows,need))}; } }
   function gutter(){ var g=el('div','vgut'); g.style.gridTemplateRows=ROWS; g.setAttribute('aria-hidden','true');
-    for(var i=0;i<WKCOLS;i++){ var c=el('div',i%7>4?'hwe':'','MTWTFSS'.charAt(i%7)); c.style.gridRow=i+2; g.appendChild(c); }
-    var b=el('button','sfold vfold'); b.appendChild(svgEl(chev(S.set.someMin?'d':'u',14))); b.style.gridRow=WKCOLS+2; b.title=S.set.someMin?'Show the Sometime row':'Fold the Sometime row'; b.setAttribute('aria-label',b.title); g.removeAttribute('aria-hidden');
+    if(WK)for(var i=0;i<NR;i++){ var c=el('div',i%7>4?'hwe':'','MTWTFSS'.charAt(i%7)); c.style.gridRow=i+2; g.appendChild(c); }
+    var b=el('button','sfold vfold'); b.appendChild(svgEl(chev(S.set.someMin?'d':'u',14))); b.style.gridRow=NR+2; b.title=S.set.someMin?'Show the Sometime row':'Fold the Sometime row'; b.setAttribute('aria-label',b.title); g.removeAttribute('aria-hidden');
     b.onclick=function(e){ e.stopPropagation(); S.set.someMin=!S.set.someMin; save(); renderYear(); }; g.appendChild(b); return g; }
   monthsToDraw().forEach(function(mm){ var yy=mm[0], m=mm[1], lead=leadOf(yy,m), len=new Date(yy,m+1,0).getDate(), key=yy+'-'+pad(m+1);
     if(yy!==yr){ yr=yy; if(S.set.scroll)root.appendChild(el('div','vybar num',yy)); box=el('div','vyear'); box.appendChild(gutter()); root.appendChild(box); }
@@ -605,7 +606,7 @@ function renderVert(root){
     var NL=ends.length, LW=NL?Math.min(PRINTING?10:12,Math.floor(MW*.45/NL)):0, W=MW-NW-NL*LW-6;
     row.style.gridTemplateRows=ROWS; row.style.gridTemplateColumns=NW+'px '+(NL?'repeat('+NL+','+LW+'px) ':'')+'minmax(0,1fr)';
     var nm=el('div','mname',MN[m]); nm.dataset.m=m; nm.dataset.ym=key; row.appendChild(nm);
-    for(var i=0;i<WKCOLS;i++){ var d=i-lead+1, c=el('div','day'); c.style.gridRow=i+2; if(d<1||d>len){ c.classList.add('nil'); row.appendChild(c); continue; }
+    for(var i=0;i<NR;i++){ var d=i-lead+1, c=el('div','day'); c.style.gridRow=i+2; if(d<1||d>len){ c.classList.add('nil'); row.appendChild(c); continue; }
       var ds=key+'-'+pad(d), wd=new Date(yy,m,d).getDay(); c.dataset.date=ds; c.title=nice(ds); if(S.set.weekends&&(wd===0||wd===6))c.classList.add('we'); if(ds===TODAY&&!PRINTING)c.classList.add('today'); c.appendChild(el('span','num',d)); row.appendChild(c); }
     function item(s,cls){ var b=el('button','seg '+cls+(s.rep?' rep':'')+(s.head?' head':' cont')+(s.tail?' tail':'')+(s.n.id===pickedId?' picked':'')); b.dataset.id=s.n.id; if(s.rep)b.dataset.rep=s.rep;
       if(S.set.past&&(s.n.end||s.n.start)<TODAY&&!(drag&&drag.id===s.n.id))b.classList.add('old');
@@ -628,7 +629,7 @@ function renderVert(root){
       w.style.gridRow=at(d)+' / span '+n; row.appendChild(w); });
     L.ghosts.forEach(function(s){ var t=el('div','trace vt'+(s.one?' vt1':'')); t.dataset.id=s.n.id; t.dataset.air=ttl(s.n)+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end)); t.setAttribute('aria-hidden','true');
       t.style.gridRow=at(s.a)+' / '+(at(s.b)+1); if(s.one)t.appendChild(legMark(s.n,markOf(s.n))); else { t.style.marginRight=Math.min(2,s.lane||0)*6+'px'; t.appendChild(el('i')); } row.appendChild(t); });
-    var so=el('div','some'+(S.set.someMin?' mini':'')); so.dataset.m=m; so.dataset.ym=key; so.style.gridRow=WKCOLS+2; var names=[];
+    var so=el('div','some'+(S.set.someMin?' mini':'')); so.dataset.m=m; so.dataset.ym=key; so.style.gridRow=NR+2; var names=[];
     S.notes.forEach(function(n){ var gh=!visible(n); if(n.start||n.month!==key||(gh&&(S.set.ghost===false||goneCat(n)||S.set.someMin)))return; if(!gh)names.push(ttl(n));
       var x=el('button','sch'+(gh?' ghost':'')+(n.id===pickedId?' picked':'')); if(gh){ x.tabIndex=-1; x.setAttribute('aria-hidden','true'); } x.dataset.id=n.id; x.title=ttl(n)+' \u00b7 sometime in '+MNL[m]; x.appendChild(mk(markOf(n))); x.appendChild(el('span','',ttl(n))); so.appendChild(x); });
     if(S.set.someMin)so.title=(names.length?MNL[m]+', sometime: '+names.join(', '):'Nothing for '+MNL[m]+' yet')+'. Click to show the row.';
