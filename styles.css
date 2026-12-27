@@ -151,6 +151,49 @@
 .lytlc:not(#lytlc-x) .day.nil{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hair) 3px 4px);cursor:default}
 .lytlc:not(#lytlc-x) .year.wk .day.nil{background:none;border-left-color:transparent}
 .lytlc:not(#lytlc-x) .year.wk .day:not(.nil)+.day.nil{border-left-color:var(--hair)}
+.lytlc:not(#lytlc-x) .year.vert{min-width:1140px}
+.lytlc:not(#lytlc-x) .flybox{position:fixed;left:0;top:0;right:0;bottom:0;z-index:4;pointer-events:none;overflow:hidden}
+.lytlc:not(#lytlc-x) .flybox canvas{position:absolute;left:0;top:0;display:block}
+.lytlc:not(#lytlc-x) .flymk{position:absolute;display:block}
+.lytlc:not(#lytlc-x) .year.flying{opacity:0}
+.lytlc:not(#lytlc-x) .setdd{transition:opacity .35s}
+.lytlc:not(#lytlc-x).turning .setdd{opacity:.14}
+.lytlc:not(#lytlc-x) .vyear .mk.t:not(.out):not(.ret),.lytlc:not(#lytlc-x).vertv .cats .mk.t{rotate:180deg}
+.lytlc:not(#lytlc-x) .vyear{--ho:0px;display:grid;grid-template-columns:24px repeat(12,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lytlc:not(#lytlc-x) .vybar{height:28px;line-height:28px;margin-top:14px;padding-left:12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;letter-spacing:.06em}
+.lytlc:not(#lytlc-x) .vgut{display:grid;align-content:start;font-size:10px;font-weight:600;color:var(--muted)}
+.lytlc:not(#lytlc-x) .vgut>div{display:flex;align-items:center;justify-content:center}
+.lytlc:not(#lytlc-x) .vgut .hwe{color:var(--accent)}
+.lytlc:not(#lytlc-x) .vgut .vfold{align-self:start;justify-self:center;padding:6px 2px}
+.lytlc:not(#lytlc-x) .year .mrow.vm{border-top:0;border-left:1px solid var(--line);align-content:start;min-height:0;min-width:0;box-shadow:none}
+.lytlc:not(#lytlc-x) .vm .mname{grid-column:1/-1;grid-row:1;padding:5px 0 0 5px}
+.lytlc:not(#lytlc-x) .year.vert .vm .day{grid-column:1/-1;min-height:0;justify-content:flex-start;align-items:center;padding:0 0 0 4px;border-left:0;border-top:1px solid var(--hair);font-size:10.5px}
+.lytlc:not(#lytlc-x) .year.vert .vm .day.nil{background:none;border-top-color:transparent}
+.lytlc:not(#lytlc-x) .year.vert .vm .day:not(.nil)+.day.nil{border-top-color:var(--hair)}
+.lytlc:not(#lytlc-x) .year.vert .vm .day.today .num{margin-top:0}
+.lytlc:not(#lytlc-x) .vm .band{grid-column:1/-1}
+.lytlc:not(#lytlc-x) .vday{z-index:2;display:flex;gap:2px;padding-right:3px;min-width:0;align-items:stretch;pointer-events:none}
+.lytlc:not(#lytlc-x) .vday .seg{pointer-events:auto}
+.lytlc:not(#lytlc-x) .year.vert .vday .seg{flex:0 1 auto;min-width:0;display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:3px;padding:0 0 0 2px;overflow:hidden}
+.lytlc:not(#lytlc-x) .year.vert .vday.tight .seg:not(:first-child){flex:none}
+.lytlc:not(#lytlc-x) .vday .seg .mk{flex:none;margin-top:calc((var(--vday) - 11px)/2)}
+.lytlc:not(#lytlc-x) .year.vert .vday .seg .lab{flex:0 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;line-height:13px;margin-top:calc((var(--vday) - 13px)/2)}
+.lytlc:not(#lytlc-x) .year.vert .vday .seg .lab.more{white-space:normal;overflow-wrap:break-word}
+.lytlc:not(#lytlc-x) .year.vert .seg.vs{padding:0;align-items:center;justify-content:stretch;z-index:2}
+.lytlc:not(#lytlc-x) .vs .bar{flex:1;flex-direction:column;width:100%;min-height:0;padding:calc((var(--vday) - 11px)/2) 0}
+.lytlc:not(#lytlc-x) .year.vert .vs.cont .bar{padding-top:0}
+.lytlc:not(#lytlc-x) .year.vert .vs:not(.tail) .bar{padding-bottom:0}
+.lytlc:not(#lytlc-x) .year.vert .vs .bar i{flex:1;width:1.5px;height:auto;min-height:0}
+.lytlc:not(#lytlc-x) .year.vert .vs[style*='--lc'] .bar i{width:2px;height:auto}
+.lytlc:not(#lytlc-x) .year.vert .vs.hov .bar i{width:3px;height:auto}
+.lytlc:not(#lytlc-x) .year.vert .vs .rh{left:0;right:0;width:auto;height:8px;cursor:ns-resize}
+.lytlc:not(#lytlc-x) .year.vert .vs .rl{top:0;bottom:auto}
+.lytlc:not(#lytlc-x) .year.vert .vs .rr{bottom:0;top:auto}
+.lytlc:not(#lytlc-x) .trace.vt{grid-column:-2/-1;justify-self:end;align-self:stretch;display:flex;flex-direction:column;align-items:center;width:5px;height:auto;margin-top:0;padding:4px 0}
+.lytlc:not(#lytlc-x) .trace.vt.vt1{width:9px;justify-content:center;padding:0}
+.lytlc:not(#lytlc-x) .year.vert .trace.vt i{flex:1;width:1px;height:auto;background:var(--ink)}
+.lytlc:not(#lytlc-x) .year.vert .some{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:6px 4px 8px}
+.lytlc:not(#lytlc-x) .year.vert .some.mini{flex-direction:row;flex-wrap:wrap;align-items:center;min-height:26px}
 .lytlc:not(#lytlc-x) .year.wk>.heads{font-size:11px;font-weight:600;color:var(--muted)}
 .lytlc:not(#lytlc-x) .heads .hwe{color:var(--title);font-weight:800}
 .lytlc:not(#lytlc-x) .year.wk .mrow.ystart::before{padding-left:4px;font-size:13px;letter-spacing:.02em}

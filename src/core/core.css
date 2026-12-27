@@ -141,6 +141,52 @@ body.alt:not(#lc-u) .seg,body.alt:not(#lc-u) .sch,body.alt.moving:not(#lc-u),bod
 /* Line up the weekends (Dec 26): the days before the 1st and after the month's end are simply empty; the weekday letters sit above the year, or in each year's bar when the months scroll */
 .year.wk .day.nil{background:none;border-left-color:transparent}
 .year.wk .day:not(.nil)+.day.nil{border-left-color:var(--hair)}
+/* vertical view (Dec 27): each month is a column, each day a line */
+.year.vert{min-width:1140px}
+/* turning the year: the flight is drawn over the calendar, and the open menu steps back so it can be seen */
+.flybox{position:fixed;left:0;top:0;right:0;bottom:0;z-index:4;pointer-events:none;overflow:hidden}
+.flybox canvas{position:absolute;left:0;top:0;display:block}
+.flymk{position:absolute;display:block}
+.year.flying{opacity:0}
+.setdd{transition:opacity .35s}
+body.turning .setdd{opacity:.14}
+/* triangles point the way the days run: down (a trip's own arrow keeps its direction) */
+.vyear .mk.t:not(.out):not(.ret),body.vertv .cats .mk.t{rotate:180deg}
+.vyear{--ho:0px;display:grid;grid-template-columns:24px repeat(12,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vybar{height:28px;line-height:28px;margin-top:14px;padding-left:12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;letter-spacing:.06em}
+.vgut{display:grid;align-content:start;font-size:10px;font-weight:600;color:var(--muted)}
+.vgut>div{display:flex;align-items:center;justify-content:center}
+.vgut .hwe{color:var(--accent)}
+.vgut .vfold{align-self:start;justify-self:center;padding:6px 2px}
+.year .mrow.vm{border-top:0;border-left:1px solid var(--line);align-content:start;min-height:0;min-width:0;box-shadow:none}
+.vm .mname{grid-column:1/-1;grid-row:1;padding:5px 0 0 5px}
+.year.vert .vm .day{grid-column:1/-1;min-height:0;justify-content:flex-start;align-items:center;padding:0 0 0 4px;border-left:0;border-top:1px solid var(--hair);font-size:10.5px}
+.year.vert .vm .day.nil{background:none;border-top-color:transparent}
+.year.vert .vm .day:not(.nil)+.day.nil{border-top-color:var(--hair)}
+.year.vert .vm .day.today .num{margin-top:0}
+.vm .band{grid-column:1/-1}
+.vday{z-index:2;display:flex;gap:2px;padding-right:3px;min-width:0;align-items:stretch;pointer-events:none}
+.vday .seg{pointer-events:auto}
+.year.vert .vday .seg{flex:0 1 auto;min-width:0;display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:3px;padding:0 0 0 2px;overflow:hidden}
+.year.vert .vday.tight .seg:not(:first-child){flex:none}
+.vday .seg .mk{flex:none;margin-top:calc((var(--vday) - 11px)/2)}
+.year.vert .vday .seg .lab{flex:0 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;line-height:13px;margin-top:calc((var(--vday) - 13px)/2)}
+.year.vert .vday .seg .lab.more{white-space:normal;overflow-wrap:break-word}
+.year.vert .seg.vs{padding:0;align-items:center;justify-content:stretch;z-index:2}
+.vs .bar{flex:1;flex-direction:column;width:100%;min-height:0;padding:calc((var(--vday) - 11px)/2) 0}
+.year.vert .vs.cont .bar{padding-top:0}
+.year.vert .vs:not(.tail) .bar{padding-bottom:0}
+.year.vert .vs .bar i{flex:1;width:1.5px;height:auto;min-height:0}
+.year.vert .vs[style*='--lc'] .bar i{width:2px;height:auto}
+.year.vert .vs.hov .bar i{width:3px;height:auto}
+.year.vert .vs .rh{left:0;right:0;width:auto;height:8px;cursor:ns-resize}
+.year.vert .vs .rl{top:0;bottom:auto}
+.year.vert .vs .rr{bottom:0;top:auto}
+.trace.vt{grid-column:-2/-1;justify-self:end;align-self:stretch;display:flex;flex-direction:column;align-items:center;width:5px;height:auto;margin-top:0;padding:4px 0}
+.trace.vt.vt1{width:9px;justify-content:center;padding:0}
+.year.vert .trace.vt i{flex:1;width:1px;height:auto;background:var(--ink)}
+.year.vert .some{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:6px 4px 8px}
+.year.vert .some.mini{flex-direction:row;flex-wrap:wrap;align-items:center;min-height:26px}
 .year.wk>.heads{font-size:11px;font-weight:600;color:var(--muted)}
 .heads .hwe{color:var(--title);font-weight:800}
 .year.wk .mrow.ystart::before{padding-left:4px;font-size:13px;letter-spacing:.02em}

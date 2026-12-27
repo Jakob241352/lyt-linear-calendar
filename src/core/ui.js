@@ -487,19 +487,75 @@ function setShape(half){
     e.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:560,delay:col*9,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}); });
   PF.root.querySelectorAll('.seg,.trace,.cellmark').forEach(function(e){ e.animate([{opacity:0},{opacity:1}],{duration:320,delay:420,easing:'ease-out',fill:'backwards'}); });
 }
+/* ---------- horizontal ↔ vertical, animated (Dec 27) ----------
+   Every day flies from its old place to its new one, in a wave that starts at January 1. The lines ride on their days, so a long event bends like a ribbon,
+   and the triangles turn over on the way. The days, lines and names are drawn on one canvas over the calendar and the marks are copies of the drawn ones,
+   while the calendar itself waits, already in its new shape, underneath. Nothing on it is held up: a click during the flight lands where it should. */
+var FLY=null;
+function yearShot(){ var o={day:{},mark:{},line:{},name:{}}, H=PF.vh();
+  PF.root.querySelectorAll('#year .day[data-date]').forEach(function(e){ if(+e.dataset.date.slice(0,4)!==Y)return; var r=e.getBoundingClientRect(), n=e.querySelector('.num'), q=n?n.getBoundingClientRect():r; if(r.bottom<-400||r.top>H+400)return;
+    o.day[e.dataset.date]={x:r.left,y:r.top,w:r.width,h:r.height,nx:q.left+q.width/2,ny:q.top+q.height/2,bg:getComputedStyle(e).backgroundColor}; });
+  PF.root.querySelectorAll('#year .mname').forEach(function(e){ if(+e.dataset.ym.slice(0,4)!==Y||!e.firstChild)return; var g=activeDocument.createRange(); g.selectNodeContents(e.firstChild); var r=g.getBoundingClientRect(); o.name['m'+e.dataset.ym]={x:r.left,y:r.top+r.height/2,t:MN[+e.dataset.m],d:e.dataset.ym+'-01',big:true}; });
+  PF.root.querySelectorAll('#year .seg:not(.ghost)').forEach(function(e){ var row=e.closest('.mrow'), ym=row.dataset.y+'-'+pad(+row.dataset.m+1), n=find(e.dataset.id)||holidayNotes().filter(function(h){ return h.id===e.dataset.id; })[0]; if(!n||!n.start||+row.dataset.y!==Y)return;
+    var last=ym+'-'+pad(new Date(+row.dataset.y,+row.dataset.m+1,0).getDate()), a=e.dataset.rep||(n.start<ym+'-01'?ym+'-01':n.start), z=e.dataset.rep||(n.end||n.start), key=n.id+'|'+(e.dataset.rep||''); if(z>last)z=last;
+    var mk=[].slice.call(e.querySelectorAll('.mk:not(.gone)')), i=e.querySelector('.bar i'), l=e.querySelector('.lab,.olab'), old=e.classList.contains('old')?.4:1;
+    if(mk.length&&(e.classList.contains('head')||e.classList.contains('one')))o.mark[key+'h']={e:mk[0],d:a,o:old};
+    if(e.classList.contains('tail')&&!e.classList.contains('one')&&mk.length&&(mk.length>1||!e.classList.contains('head')))o.mark[key+'t']={e:mk[mk.length-1],d:z,o:old};
+    if(i){ var r=i.getBoundingClientRect(), c=(e.style.getPropertyValue('--lc')||'').match(/#[0-9a-f]{6}/gi); o.line[key+ym]={v:row.classList.contains('vm'),x:r.left+r.width/2,y:r.top+r.height/2,a:a,z:z,c:c&&c.length>1?[c[0],c[c.length-1]]:null,o:old,h:e.classList.contains('head'),t:e.classList.contains('tail')}; }
+    if(l&&l.textContent&&!(e.classList.contains('out')&&l.classList.contains('lab'))){ var q=l.getBoundingClientRect(), cs=getComputedStyle(l), many=l.classList.contains('more'); if(q.width>2)o.name[key+ym]={x:q.left+(parseFloat(cs.paddingLeft)||0),y:many?q.top+6.5:q.top+q.height/2,w:q.width,t:l.textContent,d:a,o:old,it:cs.fontStyle==='italic'}; } });
+  Object.keys(o.mark).forEach(function(k){ var m=o.mark[k], r=m.e.getBoundingClientRect(); m.x=r.left+r.width/2; m.y=r.top+r.height/2; m.w=r.width; m.h=r.height; m.r=parseFloat(getComputedStyle(m.e).rotate)||0; });
+  return o; }
+function turnYear(change){ var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(FLY)FLY();
+  if(still||!LASTPT||S.set.view==='life'||S.set.view==='lived'||!activeDocument.body.animate){ change(); return; }   /* only when someone asked for it: not while the page is starting */
+  var A=yearShot(), root=$('year'), main=root.parentNode; change(); var B=yearShot(), toV=root.classList.contains('vert'), days=Object.keys(B.day).filter(function(d){ return A.day[d]; }); if(!days.length)return;
+  var W=innerWidth, H=innerHeight, dpr=Math.min(2,window.devicePixelRatio||1), box=el('div','flybox'), cv=el('canvas'), g=cv.getContext('2d'); PF.layer.appendChild(box); box.appendChild(cv); cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
+  var bx=box.getBoundingClientRect(), mr=main.getBoundingClientRect(), top=Math.max(0,topLine()); 
+  var st=getComputedStyle(root), V=function(k,d){ return (st.getPropertyValue(k)||'').trim()||d; }, ink=V('--ink','#1f1d1e'), hair=V('--hair','#eee'), acc=V('--accent','#6c2f90'), fam=st.fontFamily||'sans-serif', title=V('--title',ink), ground=V('--bg','#fff');
+  var DUR=720, D1=26, D2=7, END=DUR+11*D1+30*D2, t0=0, raf=0, dead=false;
+  var P=function(d,now){ var m=+d.slice(5,7)-1, k=+d.slice(8)-1; return Math.max(0,Math.min(1,(now-m*D1-k*D2)/DUR)); };
+  /* slow away, quick across, and a small settle past the spot. One axis leads the other, so the path is a curve */
+  var E=function(p){ if(p<=0)return 0; if(p>=1)return 1; var s=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; return s+Math.sin(p*Math.PI)*.045*Math.max(0,p*2-1)*2; }, XY=function(p){ var lead=E(Math.min(1,p*1.16)), lag=E(Math.max(0,p*1.16-.16)); return toV?[lead,lag]:[lag,lead]; }, mix=function(a,b,t){ return a+(b-a)*t; };
+  var hx=function(c){ return [1,3,5].map(function(i){ return parseInt(c.substr(i,2),16); }); }, blend=function(a,b,t){ var x=hx(a), y=hx(b); return 'rgb('+x.map(function(v,i){ return Math.round(mix(v,y[i],t)); }).join(',')+')'; };
+  var marks=Object.keys(B.mark).filter(function(k){ return A.mark[k]; }).map(function(k){ var a=A.mark[k], b=B.mark[k], c=b.e.cloneNode(true); c.classList.add('flymk'); c.style.width=b.w+'px'; c.style.height=b.h+'px'; c.style.opacity=b.o; box.appendChild(c); return {a:a,b:b,e:c}; });
+  function at(L,s,d){ var c=s.day[d]; if(!c)return null; return L.v?[L.x,c.y+c.h/2]:[c.x+c.w/2,L.y]; }
+  function frame(now){ if(dead)return; if(!t0)t0=now; var t=now-t0; g.setTransform(dpr,0,0,dpr,-bx.left*dpr,-bx.top*dpr); g.clearRect(bx.left,bx.top,W,H); g.save(); g.beginPath(); g.rect(mr.left,top,mr.width,H); g.clip();
+    var pos={}; g.textAlign='center'; g.textBaseline='middle'; g.font='11px '+fam;
+    days.forEach(function(d){ var a=A.day[d], b=B.day[d], p=P(d,t), q=XY(p), e=(q[0]+q[1])/2, hum=Math.sin(p*Math.PI), w=mix(a.w,b.w,e), h=mix(Math.min(a.h,60),b.h>60?Math.min(b.h,60):b.h,e), x=mix(a.x,b.x,q[0]), y=mix(a.y,b.y,q[1]);
+      if(toV&&a.h>60&&p<.02)h=a.h; if(!toV&&b.h>60)h=mix(a.h,b.h,Math.max(0,e*1.6-.6));
+      pos[d]=q; if(y>H+60||y+h<top-60)return; var pad1=hum*1.5, bg=p<.5?a.bg:b.bg;
+      g.beginPath(); if(g.roundRect)g.roundRect(x+pad1,y+pad1,Math.max(2,w-pad1*2),Math.max(2,h-pad1*2),hum*5); else g.rect(x,y,w,h);
+      if(bg&&bg!=='rgba(0, 0, 0, 0)'){ g.fillStyle=bg; g.fill(); }
+      if(hum>.01){ g.globalAlpha=hum*.3; g.fillStyle=blend('#6c2f90','#13b6e3',(+d.slice(5,7)-1+ +d.slice(8)/31)/12); g.fill(); }
+      g.globalAlpha=1; g.strokeStyle=hair; g.lineWidth=1; g.stroke();
+      g.globalAlpha=.45+hum*.35; g.fillStyle=ink; g.fillText(String(+d.slice(8)),mix(a.nx,b.nx,q[0]),mix(a.ny,b.ny,q[1])); g.globalAlpha=1; });
+    g.lineCap='round'; g.lineJoin='round';
+    Object.keys(B.line).forEach(function(k){ var b=B.line[k], a=A.line[k]; if(!a)return; var list=[], n=diff(b.a,b.z)||1, prev=null; for(var i=0,d=b.a;d<=b.z&&i<32;i++,d=addDays(d,1))list.push(d);
+      g.globalAlpha=b.o; g.lineWidth=2; list.forEach(function(d,i){ var u=at(a,A,d), v=at(b,B,d), q=pos[d]; if(!u||!v||!q){ prev=null; return; } var pt=[mix(u[0],v[0],q[0]),mix(u[1],v[1],q[1])];
+        if(prev){ g.strokeStyle=b.c?blend(b.c[0],b.c[1],i/n):ink; g.beginPath(); g.moveTo(prev[0],prev[1]); g.lineTo(pt[0],pt[1]); g.stroke(); } prev=pt; }); g.globalAlpha=1; });
+    g.textAlign='left'; Object.keys(B.name).forEach(function(k){ var b=B.name[k], a=A.name[k]; if(!a)return; var p=P(b.d,t), q=XY(p); g.font=(b.big?'700 13px ':(b.it?'italic ':'')+'600 11px ')+fam; g.fillStyle=b.big?title:ink; g.globalAlpha=(b.o||1)*(b.big?1:1-.55*Math.sin(p*Math.PI));
+      var nx=mix(a.x,b.x,q[0]), ny=mix(a.y,b.y,q[1]); if(!b.big){ g.lineWidth=5; g.strokeStyle=ground; var ga=g.globalAlpha; g.globalAlpha=ga*(1-Math.sin(p*Math.PI)); g.strokeText(b.t,nx,ny); g.globalAlpha=ga; } g.fillText(b.t,nx,ny); });   /* a little ground behind each name, so its line doesn't run through it */ g.globalAlpha=1; g.restore();
+    marks.forEach(function(m){ var p=P(m.b.d,t), q=XY(p), x=mix(m.a.x,m.b.x,q[0]), y=mix(m.a.y,m.b.y,q[1]); m.e.style.visibility=y<top?'hidden':'visible'; m.e.style.rotate=mix(m.a.r,m.b.r,E(p))+'deg'; m.e.style.transform='none'; m.e.style.left=x-bx.left-m.b.w/2+'px'; m.e.style.top=y-bx.top-m.b.h/2+'px'; m.e.style.scale=String(1+.45*Math.sin(p*Math.PI)); });
+    if(t<END)raf=window.requestAnimationFrame(frame); else done(); }
+  /* the real calendar fades up under the last frame, then the copy goes */
+  function done(){ if(dead)return; root.classList.remove('flying'); var f=box.animate([{opacity:1},{opacity:0}],{duration:200,delay:60,easing:'ease-out',fill:'forwards'}); f.onfinish=clear; }
+  function clear(){ dead=true; window.cancelAnimationFrame(raf); box.remove(); root.classList.remove('flying'); [PF.root,PF.layer].forEach(function(x){ x.classList.remove('turning'); }); if(FLY===clear)FLY=null; }
+  FLY=clear; root.classList.add('flying'); [PF.root,PF.layer].forEach(function(x){ x.classList.add('turning'); }); raf=window.requestAnimationFrame(frame);
+  window.setTimeout(function(){ if(FLY===clear)clear(); },END+1500);   /* a hidden tab draws no frames: never leave the calendar covered */
+}
 /* ---------- pointer: create, move, drop ---------- */
 var drag=null, pickedId=null;
 function dateAt(x,y){
   var e=activeDocument.elementFromPoint(x,y);
   while(e&&e!==activeDocument.body){ if(e.dataset&&e.dataset.date)return e.dataset.date;
-    if(e.classList&&e.classList.contains('seg')){ /* look through segment to the day column */ var r=e.parentNode; return dayFromRow(r,x); }
-    if(e.classList&&e.classList.contains('mrow'))return dayFromRow(e,x);
+    if(e.classList&&e.classList.contains('seg')){ /* look through segment to the day column */ var r=e.closest('.mrow'); return r?dayFromRow(r,x,y):null; }
+    if(e.classList&&e.classList.contains('mrow'))return dayFromRow(e,x,y);
     e=e.parentNode; }
   return null;
 }
-function dayFromRow(row,x){
-  var cells=row.querySelectorAll('.day[data-date]');
-  for(var i=0;i<cells.length;i++){var r=cells[i].getBoundingClientRect();if(x>=r.left&&x<r.right)return cells[i].dataset.date;}
+function dayFromRow(row,x,y){
+  var cells=row.querySelectorAll('.day[data-date]'), V=row.classList.contains('vm');   /* the vertical view: the days run down, so it goes by height */
+  for(var i=0;i<cells.length;i++){var r=cells[i].getBoundingClientRect();if(V?y>=r.top&&y<r.bottom:x>=r.left&&x<r.right)return cells[i].dataset.date;}
   return null;
 }
 function bands(a,b,cls){
@@ -509,7 +565,7 @@ function bands(a,b,cls){
     var m=+row.dataset.m, ry=+row.dataset.y, r0=+row.dataset.d0||1, r1=Math.min(+row.dataset.d1||31,new Date(ry,m+1,0).getDate()), first=iso(new Date(ry,m,r0)), last=iso(new Date(ry,m,r1));
     if(hi<first||lo>last)return;
     var d1=parse(lo<first?first:lo).getDate(), d2=parse(hi>last?last:hi).getDate();
-    var x=el('div','band'+(cls?' '+cls:''));var ld=+row.dataset.lead||0; x.style.gridColumn=(d1-r0+2+ld)+' / '+(d2-r0+3+ld);row.appendChild(x);
+    var x=el('div','band'+(cls?' '+cls:''));var ld=+row.dataset.lead||0; x.style[row.classList.contains('vm')?'gridRow':'gridColumn']=(d1-r0+2+ld)+' / '+(d2-r0+3+ld);row.appendChild(x);
   });
 }
 function paintRange(a,b){ bands(a,b); if(a)bands(null,null,'hov'); }
@@ -1114,8 +1170,9 @@ var CHK_AFTER={
   oneColor:function(){ openSettings('cal'); },
   moreMarks:function(on){ if(!on){ var ks=kindSel().filter(function(k){ return !KINDS[k].more; }); S.set.kindOnly=ks.length?ks:null; } renderCats(); },
   kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); },
-  align:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); openSettings('cal'); } },   /* one shape at a time */
-  half:function(on){ if(on&&S.set.align){ S.set.align=false; openSettings('cal'); } S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
+  align:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); openSettings('cal'); } },
+  vert:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); } turnYear(function(){ SCR=null; Y=S.year; renderYear(); if(S.set.scroll)goYear(Y); else PF.scroller.scrollTo(0,0); }); return true; },   /* one shape at a time */
+  half:function(on){ if(on&&(S.set.align||S.set.vert)){ S.set.align=false; S.set.vert=false; openSettings('cal'); } S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
 };
 function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=o[3]===true?!S.set[o[0]]:!!S.set[o[0]];   /* o[3]: the box turns something off, so it starts empty (Nick, Dec 24) */
   /* a new header button can wrap the header onto a second line: the menu holds still, so the checkbox stays under the cursor */
@@ -1253,7 +1310,7 @@ function openSettings(tab){
   else if(ADVOFFER&&!bonusOn())ADVOFFER(p);
   else { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.replaceChildren(svgEl(chev(S.set.advOpen?'d':'r')),el('span','','Advanced')); ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
-    if(S.set.advOpen){ [['half','View a “less linear” linear calendar'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
+    if(S.set.advOpen){ [['vert','Vertical view: months across, days down'],['half','View a “less linear” linear calendar'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
       [['oneColor','Turn all events a single color'],['showPriv','Show the real names of private events']].forEach(CHK(adv));
       /* buttons for the extras (Nick, Dec 7: a click away, off to start) */
       if(!ADVOFFER)(PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
@@ -1458,7 +1515,7 @@ ON(window,'keydown',function(e){ if(e.key==='Escape'&&lpop){ e.stopImmediateProp
 ON($('year'),'pointermove',function(ev){
   if(drag||ev.pointerType==='touch')return;
   var t=ev.target, d=null;
-  if(!t.closest('.mname,.some,.seg,.sch')){ var day=t.closest('.day[data-date]'); d=day?day.dataset.date:null; if(!d){var row=t.closest('.mrow');if(row)d=dayFromRow(row,ev.clientX);} }
+  if(!t.closest('.mname,.some,.seg,.sch')){ var day=t.closest('.day[data-date]'); d=day?day.dataset.date:null; if(!d){var row=t.closest('.mrow');if(row)d=dayFromRow(row,ev.clientX,ev.clientY);} }
   if(d===hovDate)return; hovDate=d; bands(d,d,'hov');
 });
 ON($('year'),'pointerleave',function(){hovDate=null;bands(null,null,'hov');});
@@ -1482,7 +1539,7 @@ ON($('year'),'pointerdown',function(ev){
     drag={kind:sg.classList.contains('sch')?'some':'move',lane0:(parseInt(sg.style.gridRow,10)||2)-2,id:n.id,dup:!!dupOf,x:ev.clientX,y:ev.clientY,from:dateAt(ev.clientX,ev.clientY),moved:false,el:sg,rep:sg.dataset.rep||null};
     return; }
   var day=t.closest('.day[data-date]'), ds=day?day.dataset.date:null;
-  if(!ds){ var row=t.closest('.mrow'); if(row&&!t.closest('.mname,.some'))ds=dayFromRow(row,ev.clientX); }
+  if(!ds){ var row=t.closest('.mrow'); if(row&&!t.closest('.mname,.some'))ds=dayFromRow(row,ev.clientX,ev.clientY); }
   if(ds&&focusMode()&&!ev.altKey){ var fw=focusAt(ds); if(fw.length){ ev.preventDefault(); var ff=fw[fw.length-1].f, one=ff.from===(ff.to||ff.from);
     drag={kind:one?'fmove':ds===ff.from?'fl':ds===(ff.to||ff.from)?'fr':'fmove',f:ff,fo:{from:ff.from,to:ff.to||ff.from},from:ds,day:ds,x:ev.clientX,y:ev.clientY,moved:false}; return; } }
   if(ds){ ev.preventDefault(); drag={kind:'new',a:ds,b:ds,x:ev.clientX,y:ev.clientY,moved:false,closing:$('panel').classList.contains('open')}; if(!drag.closing)paintRange(drag.a,drag.b); }
