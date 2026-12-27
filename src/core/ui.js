@@ -1241,7 +1241,7 @@ function openSettings(tab){
   var p=el('div','body');p.dataset.tab=setTab;p.setAttribute('role','tabpanel');d.appendChild(p);
   if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
-  [['scroll','Activate scrolling months'],['lineColor','Turn off colorful spans',null,true],['align','Line up the weekends'],['weekends','Unshade the weekends',null,true],['condensed','Make events take up two lines',null,true],['past','Fade past events']].concat((EXTRA||(ADVOFFER&&!bonusOn()))&&S.notes.some(function(n){ return !!n.hide; })?[['showPriv','Show the real names of private events']]:[]).filter(function(o){ return o[0]!=='align'||!(typeof SP!=='undefined'&&SP); }).forEach(CHK(fv));   /* a special calendar is laid out by hand, so its weekends stay put */
+  [['scroll','Activate scrolling months'],['lineColor','Turn off colorful spans',null,true],['align','Line up the weekends'],['weekends','Unshade the weekends',null,true],['condensed','Make events take up two lines',null,true],['past','Fade past events']].concat((EXTRA||(ADVOFFER&&!bonusOn()))&&S.notes.some(function(n){ return !!n.hide; })?[['showPriv','Show the real names of private events']]:[]).concat(EXTRA&&!(typeof SP!=='undefined'&&SP)&&!(window.LEX&&LEX())?[['noBook','Show the book launch on June 8, 2027',null,true]]:[]).filter(function(o){ return o[0]!=='align'||!(typeof SP!=='undefined'&&SP); }).forEach(CHK(fv));   /* a special calendar is laid out by hand, so its weekends stay put */
   seeRow(fv);
   p.appendChild(fv);
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
