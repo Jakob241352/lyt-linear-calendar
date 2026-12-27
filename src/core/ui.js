@@ -115,12 +115,14 @@ function bandMarks(root){ var defs=activeDocument.getElementById('lc-mkdefs'), N
 /* the sheet as a page of its own; o: {bw, blank, shapes, year, paper} */
 /* paper: the sheet in pixels at 96 to the inch, inside 8mm margins, and how much larger it is drawn. 11 x 17 is wider for its height than Letter, so its days are wider;
    A3 is A4 at 141%, the same page exactly, so it has no layout of its own, only a line that says so (Dec 27) */
+/* the vertical layout is on offer where the vertical view is */
+function canVert(){ return (bonusOn()||!!S.set.vert)&&!(typeof SP!=='undefined'&&SP); }
 var PAPERS={letter:{size:'letter landscape',W:990,H:730,z:1},tabloid:{size:'17in 11in',W:1200,H:746,z:1.3},a4:{size:'A4 landscape',W:1050,H:715,z:1}};
-function printDoc(o){ var bw=!!o.bw;
+function printDoc(o){ var bw=!!o.bw, V=!!o.vert&&canVert(), PV=PAPERS[o.paper]||PAPERS.letter;
   var keep={hid:S.hidden,ghost:S.set.ghost,some:S.set.someMin,sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
   S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y; if(o.someMin!=null)S.set.someMin=o.someMin; if(o.hidden){ S.hidden=o.hidden; S.set.ghost=false; }
-  var html; try{ PRINTSKIP={}; (o.skip||[]).forEach(function(id){ PRINTSKIP[id]=1; }); PRINTING=true; renderYear(); PRINTING=false; PRINTSKIP=null; var cl=$('year').cloneNode(true); sliceLines(cl); bandMarks(cl); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
-  finally{ PRINTING=false; S.hidden=keep.hid; S.set.ghost=keep.ghost; S.set.someMin=keep.some; S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
+  var html; try{ PRINTSKIP={}; (o.skip||[]).forEach(function(id){ PRINTSKIP[id]=1; }); PRINTING=true; PAPERV=V?{w:PV.W,h:PV.H-74,ts:o.ts||1,blank:!!o.blank}:null; renderYear(); PRINTING=false; PAPERV=null; PRINTSKIP=null; var cl=$('year').cloneNode(true); sliceLines(cl); bandMarks(cl); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank&&!V)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
+  finally{ PRINTING=false; PAPERV=null; S.hidden=keep.hid; S.set.ghost=keep.ghost; S.set.someMin=keep.some; S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
   var PA=PAPERS[o.paper]||PAPERS.letter, W=PA.W, H=PA.H, css=printCss();
   var defs=activeDocument.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
   var hid=o.hidden||S.hidden, legend=o.blank?'':S.cats.filter(function(c){ return hid.indexOf(c.id)<0&&!c.more; }).map(function(c){ return '<span class="pr-li">'+mk(c.mark).outerHTML+esc(c.name)+'</span>'; }).join('');
@@ -135,8 +137,9 @@ function printDoc(o){ var bw=!!o.bw;
     '.pr-sheet .some .add,.pr-sheet .sfold .sar,.pr-sheet .yfold,.pr-sheet .plegend{display:none!important}.pr-sheet .sfold{pointer-events:none}'+
     '.pr-sheet .year,.pr-sheet .pr-body,.pr-sheet main{overflow:hidden!important;scrollbar-width:none}.pr-sheet ::-webkit-scrollbar{display:none}.pr-sheet .seg.old{opacity:1!important}.pr-sheet .day.today{background:transparent!important;font-weight:inherit}.pr-sheet .day.today .num{box-shadow:none!important;padding:0;margin:0}'+
     '.pr-sheet .day{font-size:calc(12px*(1 + (var(--ts,1) - 1)*.5))!important}.pr-sheet .mname{font-size:calc(15px*var(--ts,1))!important}.pr-sheet .seg .lab,.pr-sheet .sch span:last-child{font-size:calc(13px*var(--ts,1))!important}.pr-sheet .lab.route{font-size:calc(11px*var(--ts,1))!important}.pr-sheet .etag{font-size:calc(9.5px*var(--ts,1))!important}'+
-    '.pr-sheet.blank .pr-body .year{height:100%;display:flex;flex-direction:column}.pr-sheet.blank .mrow{flex:1 1 0;min-height:0!important;grid-template-rows:20px 1fr!important}.pr-sheet .day.nil{background:#f1f1f1!important;background-image:none!important}.pr-sheet .year.wk .day.nil{background:none!important}.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow{min-height:46px}'+
-    (o.thick?'.pr-sheet .seg .bar i{height:4px!important;border-radius:2px}':'')+(o.someMin!==false?'.pr-sheet .year:not(.wk)>.heads{display:none!important}':'')+(bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
+    '.pr-sheet.blank .pr-body .year:not(.vert){height:100%;display:flex;flex-direction:column}.pr-sheet.blank .mrow:not(.vm){flex:1 1 0;min-height:0!important;grid-template-rows:20px 1fr!important}.pr-sheet .day.nil{background:#f1f1f1!important;background-image:none!important}.pr-sheet .year.wk .day.nil{background:none!important}.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow:not(.vm){min-height:46px}'+
+    (V?'.pr-sheet .year.vert .vday .seg .lab,.pr-sheet .year.vert .sch span:last-child{font-size:var(--vfs)!important}.pr-sheet .year.vert .vm .day{font-size:calc(var(--vfs)*.95)!important}.pr-sheet .year.vert .mname{font-size:14px!important;padding-top:4px}.pr-sheet .vgut .sfold,.pr-sheet .year.nosome .some{display:none!important}.pr-sheet .vgut .hwe{color:#1f1d1e}.pr-sheet .year.vert .some.mini{min-height:0;padding:4px}.pr-sheet .year.vert .vs .bar i.lc-sliced{flex-direction:column}.pr-sheet .year.vert .vs .bar i.lc-sliced>b{width:100%;height:auto}.pr-sheet .vyear{border-bottom-color:var(--line)}.pr-sheet .year.vert .mk{width:9px;height:9px}.pr-sheet .year.vert .vday .seg{gap:2px;padding-left:1px}.pr-sheet .year.vert .vday .seg .mk{margin-top:calc((var(--vday) - 9px)/2)}.pr-sheet .year.vert .vs .bar{padding-top:calc((var(--vday) - 9px)/2);padding-bottom:calc((var(--vday) - 9px)/2)}.pr-sheet .year.vert .vs.cont .bar{padding-top:0}.pr-sheet .year.vert .vs:not(.tail) .bar{padding-bottom:0}.pr-sheet .year.vert .vm .day{padding-left:3px}.pr-sheet .year.vert .day.lbspot{box-shadow:none!important;animation:none}.pr-sheet .year.vert .lbday .lbbook{display:none}.pr-sheet .year.vert .lbday .lblab{left:18px}.pr-sheet .year.vert .lbday .lbtag{font-size:calc(var(--vfs)*.78);letter-spacing:0}.pr-foot .mk.t{rotate:180deg}':'')+
+    (o.thick?'.pr-sheet .seg:not(.vs) .bar i{height:4px!important;border-radius:2px}.pr-sheet .year.vert .vs .bar i{width:4px;border-radius:2px}':'')+(o.someMin!==false?'.pr-sheet .year:not(.wk)>.heads{display:none!important}':'')+(bw?'.pr-sheet .day.lbspot{filter:grayscale(1)}.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
   return {css:css,P:P,W:Math.round(W*PA.z),H:Math.round(H*PA.z),z:PA.z,y:y,bw:bw,defs:defs?defs.outerHTML:'',body:'<div class="pr-sheet'+(bw?' bw':'')+(o.blank?' blank':'')+'" style="--ts:'+(o.ts||1)+'">'+(o.shapes===false?'':coverArt(bw,W,H))+'<div class="pr-head"><b>'+y+'</b><span>LYT Linear Calendar</span></div><div class="pr-body">'+html+'</div><div class="pr-foot">'+(o.shapes===false?'':'')+'<b>Linking Your Thinking</b>'+legend+'</div></div>'}; }
 /* In Obsidian (Nick, Dec 18): printing the app's own window put the window's color (a theme's colorful frame) in the page margins, and no CSS reaches that.
    So the finished preview is saved as a page of its own and opened in the web browser, which prints it on plain white. Falls back to the window if it can't. */
@@ -160,13 +163,14 @@ function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl, i
 /* In Obsidian the desktop app prints through the browser (printInBrowser). Phones and tablets have no print of their own, so there Print says so. */
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } }   /* keeps the choices for next time */
-function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,thick:O.tk2?!!O.thick:true,skip:(O.skip||[]).slice(),blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
+function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,thick:O.tk2?!!O.thick:true,skip:(O.skip||[]).slice(),blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year,vert:!!S.set.vert&&canVert()};   /* the page starts the way the calendar is */
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=activeDocument.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
   var a3=el('div','prva3','For A3, save as a PDF and print it at 141%.'); a3.hidden=O.paper!=='a4';
   function draw(){ try{ draw0(); }catch(e){ console.error(e); toast('Preview failed: '+(e&&e.message||e)); } }
-  function draw0(){ var D=printDoc(O); a3.hidden=O.paper!=='a4'; f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
+  var smL=null; function smName(){ if(smL)smL.textContent=O.vert?'Sometime row':'Sometime column'; side.classList.toggle('vert',!!(O.vert&&canVert())); }
+  function draw0(){ var D=printDoc(O); smName(); a3.hidden=O.paper!=='a4'; f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
     var k=Math.min((stage.clientWidth-24)/D.W,(stage.clientHeight-24)/D.H); f.style.transform='scale('+k+')'; f.style.margin=((stage.clientHeight-D.H*k)/2)+'px 0 0 '+((stage.clientWidth-D.W*k)/2)+'px';
     S.set.print={bw:O.bw,blank:O.blank,paper:O.paper,ts:O.ts,someMin:O.someMin,thick:O.thick,tk2:1,skip:O.skip.slice()}; tsShow();
     /* click an event in the preview to leave it off this print; it's listed beside, to bring back (Nick, Dec 18) */
@@ -177,6 +181,7 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
   var hd=el('div','prvhd'); hd.appendChild(el('h2','','Print')); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePrint; hd.appendChild(x); side.appendChild(hd);
   var yg=el('div','prvg'); yg.appendChild(el('div','l','Year')); var yr=el('div','prvyr'), yp=el('button',''), yl=el('span','num',O.year), yn=el('button',''); yp.replaceChildren(svgEl(chev('l'))); yn.replaceChildren(svgEl(chev('r')));
   yp.onclick=function(){ O.year--; yl.textContent=O.year; draw(); }; yn.onclick=function(){ O.year++; yl.textContent=O.year; draw(); }; yr.appendChild(yp); yr.appendChild(yl); yr.appendChild(yn); yg.appendChild(yr); side.appendChild(yg);
+  if(canVert())group('Layout',[[false,'Horizontal'],[true,'Vertical']],'vert');
   group('Ink',[[false,'Color'],[true,'Black and white']],'bw');
   group('On the page',[[false,'My calendar'],[true,'Blank, to write on']],'blank');
   /* text size: 1x in the middle; the point sizes are what lands on paper, after the page is fitted */
@@ -198,7 +203,7 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
     if(O.skip.length>1){ var all=el('button','linkish','Put them all back'); all.onclick=function(){ O.skip=[]; drawSkip(); draw(); }; skw.appendChild(all); } }
   drawSkip();
   group('Span lines',[[true,'Thick'],[false,'Thin']],'thick');   /* the defaults come first (Nick, Dec 18) */
-  group('Sometime column',[[true,'Folded'],[false,'Shown']],'someMin');
+  group('Sometime column',[[true,'Folded'],[false,'Shown']],'someMin'); smL=side.lastChild.firstChild; smName();
   group('Paper',[['letter','Letter'],['tabloid','11 \u00d7 17'],['a4','A4']],'paper'); side.lastChild.appendChild(a3);
   var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===activeDocument.body){ f.contentWindow.focus(); f.contentWindow.print(); } else if(!printInBrowser(f,O))toast('Printing works in the desktop app'); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
   side.appendChild(el('div','small',PF.root===activeDocument.body||typeof require!=='function'?'Print opens your system\u2019s print window.':'Print opens the page in your web browser, ready to print or save as a PDF.'));
@@ -1171,7 +1176,8 @@ var CHK_AFTER={
   moreMarks:function(on){ if(!on){ var ks=kindSel().filter(function(k){ return !KINDS[k].more; }); S.set.kindOnly=ks.length?ks:null; } renderCats(); },
   kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); },
   align:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); openSettings('cal'); } },
-  vert:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); } turnYear(function(){ SCR=null; Y=S.year; renderYear(); if(S.set.scroll)goYear(Y); else PF.scroller.scrollTo(0,0); }); return true; },   /* one shape at a time */
+  vert:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); } turnYear(function(){ SCR=null; Y=S.year; renderYear(); if(S.set.scroll)goYear(Y); else PF.scroller.scrollTo(0,0); }); vertSub(); return true; },
+  btnVert:function(){ turnSync(); vertSub(); return true; },   /* one shape at a time */
   half:function(on){ if(on&&(S.set.align||S.set.vert)){ S.set.align=false; S.set.vert=false; openSettings('cal'); } S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
 };
 function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=o[3]===true?!S.set[o[0]]:!!S.set[o[0]];   /* o[3]: the box turns something off, so it starts empty (Nick, Dec 24) */
@@ -1179,7 +1185,10 @@ function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c
   c.onchange=function(){ var d=$('setdd'); if(d.classList.contains('open')&&!d.style.top)d.style.top=getComputedStyle(d).top; S.set[o[0]]=o[3]===true?!c.checked:c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
   l.appendChild(c); l.appendChild(activeDocument.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
-  box.appendChild(l); }; }
+  box.appendChild(l); if(o[0]==='vert'){ l.classList.add('hasvert'); window.requestAnimationFrame(vertSub); } }; }
+/* under the vertical view's own checkbox, once it's on (or the button is): a button for the header, so the turn can be watched with this menu closed */
+function vertSub(){ var l=PF.layer.querySelector('.chk.hasvert')||PF.root.querySelector('.chk.hasvert'); if(!l)return; var n=l.nextElementSibling, has=n&&n.classList.contains('sub'), want=bonusOn()&&!!(S.set.vert||S.set.btnVert);
+  if(want&&!has){ var t=el('div'); CHK(t)(['btnVert','Add toggle button to header bar']); var c=t.firstChild; c.classList.add('sub'); l.after(c); } else if(!want&&has)n.remove(); }
 /* the header's free buttons, in plain view in Display (Dec 26): At a glance, Focus and Places no longer come with the book */
 var HDRBTNS=[['btnGlance','At a glance (your year, added up)','glanceBtn'],['btnFocus','Focus (where your attention went)','focusBtn'],['btnPlaces','Places (where you were)','placesBtn']];
 function hdrButtons(p){ var f=el('div','fld hdrbtns'); f.appendChild(el('div','l','Add an analysis button to the header'));
@@ -1728,6 +1737,7 @@ ON(PF.root,'pointerdown',function(e){ var g=e.target.closest&&e.target.closest('
 ON(PF.root,'dblclick',function(e){ if(e.target.closest&&e.target.closest('.somegrip')){ delete S.set.someW; save(); renderYear(); } });
 /* the thread buttons: a click turns that thread on (switching from the other one), a second click turns it off */
 ['places','focus'].forEach(function(m){ $(m==='focus'?'focusBtn':'placesBtn').onclick=function(){ var lit=S.set.places&&hlMode()===m; S.set.hl=m; S.set.places=!lit; if(S.set.view==='life')setView('year'); save(); renderYear(); }; });
+$('turnBtn').onclick=function(){ if(S.set.view==='life'||S.set.view==='lived')setView('year'); var on=!vertOn(), c=PF.layer.querySelector('.chk.hasvert input')||PF.root.querySelector('.chk.hasvert input'); S.set.vert=on; CHK_AFTER.vert(on); save(); if(c)c.checked=on; };
 $('glanceBtn').onclick=function(){ if(panelMode==='glance'&&$('panel').classList.contains('open'))closePanel(); else openGlance(); };
 lifeSync();
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };

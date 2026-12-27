@@ -198,8 +198,10 @@ var Y;
 /* Line up the weekends (Dec 26, Display): each month starts under its own weekday, so Saturdays and Sundays stack down the year. leadOf is how many
    blank days come before the 1st; 37 columns fit any month (6 blank + 31). Weeks run Monday to Sunday, so every weekend is one stripe. The half-month shape doesn't use it */
 var WKCOLS=37;
-/* Vertical view (Dec 27, Display, in Advanced: it comes with the book): the months run left to right and the days top to bottom, always with the weekends lined up. Never on paper yet, nor on a special calendar */
-function vertOn(){ return !!S.set.vert&&!PRINTING&&!(typeof SP!=='undefined'&&SP); }
+/* Vertical view (Dec 27, Display, in Advanced: it comes with the book): the months run left to right and the days top to bottom, always with the weekends lined up. Not on a special calendar.
+   On paper the print window decides: PAPERV is the room on the sheet, {w, h, ts}, when it's printing this way */
+var PAPERV=null;
+function vertOn(){ return (PRINTING?!!PAPERV:!!S.set.vert)&&!(typeof SP!=='undefined'&&SP); }
 function wkOn(){ return vertOn()||(!!S.set.align&&!S.set.half); }
 function leadOf(y,m){ return wkOn()?(new Date(y,m,1).getDay()+6)%7:0; }
 function segsFor(y,m,d0,d1){
@@ -465,7 +467,7 @@ function effortMarks(){ if(!PF.advanced||S.set.view==='life'||S.set.view==='live
 function renderYear0(){
   if(S.set.view==='life'){ renderLife(); return; }
   if(S.set.view==='lived'&&PF.advanced){ renderLived(); return; }
-  $('year').classList.remove('livedv');
+  turnSync(); $('year').classList.remove('livedv');
   $('year').classList.remove('life');
   hovDate=null; hovId=null;
   var cw=PF.root.querySelector('.day[data-date]'); if(cw&&cw.offsetWidth&&!$('year').classList.contains('vert'))COLW=cw.offsetWidth;
@@ -575,11 +577,22 @@ function renderYear0(){
 /* ---------- vertical view: a column per month, a line per day ----------
    It uses the same pieces as the year grid (.mrow, .day[data-date], .seg, .some), so clicks, drags, Focus and Places work as they do there.
    A span is a line in a thin lane beside the numbers. Its name sits on the first of its days with nothing else on it. A long name takes more lines while the days below are free */
+/* its header button (Dec 27): on when someone who has the vertical view asks for it in Display */
+function turnSync(){ var b=$('turnBtn'); if(!b||PRINTING)return; var v=vertOn(); b.hidden=!(S.set.btnVert&&bonusOn())||(typeof SP!=='undefined'&&!!SP); b.setAttribute('aria-pressed',v); b.title=v?'Turn the year horizontal':'Turn the year vertical'; }
 function renderVert(root){
   ['scrolly','half','cond'].forEach(function(k){ root.classList.remove(k); }); root.classList.add('wk'); root.classList.toggle('scrolly',!!S.set.scroll);
   var top=(typeof topLine==='function')?topLine():110, DH=Math.max(20,Math.min(32,Math.floor((PF.vh()-Math.max(0,top)-70)/WKCOLS))), LH=13, MW=(Math.max(1140,root.clientWidth||0)-24)/12, ROWS='26px repeat('+WKCOLS+','+DH+'px) auto', box=null, yr=null;
+  var FS=11, MINF=PRINTING?6:9.5, NW=PRINTING?17:20, some={}, most=0, SP0=0;
+  if(PRINTING){   /* paper: the 37 lines fill the sheet, and the names take what a line can hold */
+    if(!PAPERV.blank)S.notes.forEach(function(n){ if(!n.start&&n.month&&+n.month.slice(0,4)===Y&&visible(n)){ some[n.month]=(some[n.month]||0)+1; most=Math.max(most,some[n.month]); } });
+    SP0=!most?0:S.set.someMin?20:12+most*22; DH=Math.max(10,(PAPERV.h-28-SP0)/WKCOLS); MW=(PAPERV.w-24)/12; FS=Math.max(6,Math.min(DH-4.5,10.5*PAPERV.ts)); LH=Math.ceil(FS*1.15*10)/10; ROWS='26px repeat('+WKCOLS+','+DH+'px)'+(most?' auto':' 0px'); }
+  ['--vfs','--vlh'].forEach(function(k,i){ if(PRINTING)root.style.setProperty(k,[FS,LH][i]+'px'); else root.style.removeProperty(k); });
+  root.classList.toggle('nosome',PRINTING&&!most);
   root.style.setProperty('--vday',DH+'px');
-  function lines(t,w){ var n=1, x=0, sp=TW('a a')-TW('aa'); t.split(/\s+/).forEach(function(q){ var k=TW(q); if(x&&x+sp+k>w){ n++; x=k; } else x+=(x?sp:0)+k; }); return n; }   /* how many lines a name takes, word by word */
+  /* how a name fits: how many lines it takes at a size, word by word, and whether its longest word is too wide */
+  function lines(t,w,fs){ var n=1, x=0, f=fs/11, sp=(TW('a a')-TW('aa'))*f, wide=false; t.split(/\s+/).forEach(function(q){ var k=TW(q)*f; if(k>w)wide=true; if(x&&x+sp+k>w){ n++; x=k; } else x+=(x?sp:0)+k; }); return {n:n,wide:wide}; }
+  /* full size if it fits in the days it may use; otherwise a little smaller, step by step, so words stay whole. rows: how many days it may cover */
+  function fitName(t,w,rows){ for(var f=FS;;f-=.5){ if(f<MINF)f=MINF; var L=lines(t,w,f), lh=f===11?13:Math.ceil(f*11.5)/10, need=L.n*lh<=DH?1:Math.ceil((L.n*lh+Math.max(0,(DH-lh)/2)-1)/DH); if((!L.wide&&need<=rows)||f<=MINF)return {f:f,lh:lh,n:L.n,rows:Math.max(1,Math.min(rows,need))}; } }
   function gutter(){ var g=el('div','vgut'); g.style.gridTemplateRows=ROWS; g.setAttribute('aria-hidden','true');
     for(var i=0;i<WKCOLS;i++){ var c=el('div',i%7>4?'hwe':'','MTWTFSS'.charAt(i%7)); c.style.gridRow=i+2; g.appendChild(c); }
     var b=el('button','sfold vfold'); b.appendChild(svgEl(chev(S.set.someMin?'d':'u',14))); b.style.gridRow=WKCOLS+2; b.title=S.set.someMin?'Show the Sometime row':'Fold the Sometime row'; b.setAttribute('aria-label',b.title); g.removeAttribute('aria-hidden');
@@ -589,11 +602,11 @@ function renderVert(root){
     var row=el('div','mrow vm'); row.dataset.m=m; row.dataset.y=yy; row.dataset.k=yy+'-'+m+'-0'; row.dataset.d0=1; row.dataset.d1=31; row.dataset.lead=lead; row.dataset.lanes=1;
     var at=function(d){ return d+lead+1; }, L=segsFor(yy,m,1,31), spans=L.segs.filter(function(s){ return !s.one; }), ones=L.segs.filter(function(s){ return s.one; }), ends=[];
     spans.sort(function(p,q){ return p.a-q.a||q.b-p.b; }).forEach(function(s){ for(var i=0;i<ends.length;i++)if(ends[i]<s.a)break; ends[i]=s.b; s.vl=i; });
-    var NL=ends.length, LW=NL?Math.min(12,Math.floor(MW*.45/NL)):0, W=MW-20-NL*LW-6;
-    row.style.gridTemplateRows=ROWS; row.style.gridTemplateColumns='20px '+(NL?'repeat('+NL+','+LW+'px) ':'')+'minmax(0,1fr)';
+    var NL=ends.length, LW=NL?Math.min(PRINTING?10:12,Math.floor(MW*.45/NL)):0, W=MW-NW-NL*LW-6;
+    row.style.gridTemplateRows=ROWS; row.style.gridTemplateColumns=NW+'px '+(NL?'repeat('+NL+','+LW+'px) ':'')+'minmax(0,1fr)';
     var nm=el('div','mname',MN[m]); nm.dataset.m=m; nm.dataset.ym=key; row.appendChild(nm);
     for(var i=0;i<WKCOLS;i++){ var d=i-lead+1, c=el('div','day'); c.style.gridRow=i+2; if(d<1||d>len){ c.classList.add('nil'); row.appendChild(c); continue; }
-      var ds=key+'-'+pad(d), wd=new Date(yy,m,d).getDay(); c.dataset.date=ds; c.title=nice(ds); if(S.set.weekends&&(wd===0||wd===6))c.classList.add('we'); if(ds===TODAY)c.classList.add('today'); c.appendChild(el('span','num',d)); row.appendChild(c); }
+      var ds=key+'-'+pad(d), wd=new Date(yy,m,d).getDay(); c.dataset.date=ds; c.title=nice(ds); if(S.set.weekends&&(wd===0||wd===6))c.classList.add('we'); if(ds===TODAY&&!PRINTING)c.classList.add('today'); c.appendChild(el('span','num',d)); row.appendChild(c); }
     function item(s,cls){ var b=el('button','seg '+cls+(s.rep?' rep':'')+(s.head?' head':' cont')+(s.tail?' tail':'')+(s.n.id===pickedId?' picked':'')); b.dataset.id=s.n.id; if(s.rep)b.dataset.rep=s.rep;
       if(S.set.past&&(s.n.end||s.n.start)<TODAY&&!(drag&&drag.id===s.n.id))b.classList.add('old');
       b.title=ttl(s.n)+' \u00b7 '+(s.rep?nice(s.rep)+' \u00b7 every year since '+s.n.start.slice(0,4):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end)); return b; }
@@ -604,13 +617,15 @@ function renderVert(root){
       if(s.head)bar.appendChild(mk(m2)); bar.appendChild(el('i')); if(s.tail)bar.appendChild(mk(m2)); b.appendChild(bar);
       if(s.head)b.appendChild(el('span','rh rl')); if(s.tail)b.appendChild(el('span','rh rr')); row.appendChild(b);
       if(!named(s.n))return; var f=s.a; for(var q=s.a;q<=s.b;q++)if(!on[q]){ f=q; break; } put(f,s); });
-    Object.keys(on).map(Number).sort(function(a,b){ return a-b; }).forEach(function(d){ var list=on[d], n=1, one=list.length===1&&list[0];
-      if(one&&named(one.n)){ var room=W-(one.one?16:2), need=Math.min(4,lines(ttl(one.n),room)), stop=one.one?len:one.b; while(n*DH<need*LH+3&&d+n<=stop&&!on[d+n]&&n<4)n++; }
-      var w=el('div','vday'); w.style.gridRow=at(d)+' / span '+n; w.style.gridColumn=NL+2;
-      if(list.length>1&&W/list.length<48)w.classList.add('tight');   /* no room for every name: the first keeps its name, the rest show their marks */
-      list.forEach(function(s){ var b=item(s,s.one?'one stk v1':'vl'); if(s.one)b.appendChild(legMark(s.n,markOf(s.n))); else b.tabIndex=-1;
-        if(named(s.n)&&(W/list.length>=48||s===list[0])){ var l=el('span','lab',ttl(s.n)); if(n>1){ l.classList.add('more'); l.style.maxHeight=Math.floor((n*DH-3)/LH)*LH+'px'; } b.appendChild(l); } w.appendChild(b); });
-      row.appendChild(w); });
+    var MW1=PRINTING?12:16;   /* a mark and the space after it */
+    Object.keys(on).map(Number).sort(function(a,b){ return a-b; }).forEach(function(d){ var list=on[d], one=list.length===1&&list[0], tight=list.length>1&&W/list.length<48, rows=1;
+      if(one&&named(one.n)){ var stop=one.one?len:one.b; while(rows<4&&d+rows<=stop&&!on[d+rows])rows++; }
+      var w=el('div','vday'+(tight?' tight':'')), n=1; w.style.gridColumn=NL+2;   /* no room for every name: the first keeps its name, the rest show their marks */
+      list.forEach(function(s,i){ var b=item(s,s.one?'one stk v1':'vl'); if(s.one)b.appendChild(legMark(s.n,markOf(s.n))); else b.tabIndex=-1;
+        if(named(s.n)&&(!tight||!i&&W-(list.length-1)*(MW1-1)-MW1>=20)){ var room=(tight?W-(list.length-1)*(MW1-1):W/list.length)-(s.one?MW1:3), l=el('span','lab',ttl(s.n)), F=tight?{f:Math.min(FS,PRINTING?7.5:10),lh:PRINTING?9:12,n:1,rows:1}:fitName(ttl(s.n),room,one?rows:1); n=Math.max(n,F.rows);
+          var show=Math.max(1,Math.min(F.n,Math.floor((F.rows*DH+1)/F.lh))), mt=Math.max(0,(F.rows===1&&show>1?DH-show*F.lh:DH-F.lh)/2);
+          if(F.f!==FS){ l.style.setProperty('--vfs',F.f+'px'); l.style.setProperty('--vlh',F.lh+'px'); } if(show>1){ l.classList.add('more'); l.style.maxHeight=show*F.lh+'px'; l.style.marginTop=mt+'px'; } b.appendChild(l); } w.appendChild(b); });
+      w.style.gridRow=at(d)+' / span '+n; row.appendChild(w); });
     L.ghosts.forEach(function(s){ var t=el('div','trace vt'+(s.one?' vt1':'')); t.dataset.id=s.n.id; t.dataset.air=ttl(s.n)+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end)); t.setAttribute('aria-hidden','true');
       t.style.gridRow=at(s.a)+' / '+(at(s.b)+1); if(s.one)t.appendChild(legMark(s.n,markOf(s.n))); else { t.style.marginRight=Math.min(2,s.lane||0)*6+'px'; t.appendChild(el('i')); } row.appendChild(t); });
     var so=el('div','some'+(S.set.someMin?' mini':'')); so.dataset.m=m; so.dataset.ym=key; so.style.gridRow=WKCOLS+2; var names=[];
