@@ -532,6 +532,7 @@ body.alt .lseg{cursor:copy}
 .plleg .psw{width:12px;height:12px;display:inline-block}
 .prvts{display:flex;align-items:center;gap:10px}.prvts input{flex:1;accent-color:var(--accent)}.prvtv{min-width:34px;font-weight:700;font-variant-numeric:tabular-nums}
 .prvpt{margin-top:4px}
+.prva3{margin-top:5px;font-size:10.5px;line-height:1.35;color:var(--muted)}.prva3[hidden]{display:none}
 .expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--font);font-size:13px;letter-spacing:0}
 .expath .exdir{color:var(--muted)}.expath .exsep{color:var(--faint);padding:0 5px}
 .expath .exfile{display:block;margin-top:3px;font-weight:700;color:var(--title);font-size:1.05em}.expath .exext{font-weight:400;color:var(--faint)}

@@ -65,6 +65,7 @@ You see the page before you print it. You can also:
 
 - Click an event in the preview to leave it off the page, and bring it back later.
 - Change the text size, and choose thick or thin lines.
+- Print on 11 × 17, for wider days to write in. For A3, choose A4, save it as a PDF, and print that at 141%.
 - Fold away the Sometime column.
 - Keep private names hidden on paper.
 

@@ -537,6 +537,8 @@
 .lytlc:not(#lytlc-x) .prvts input{flex:1;accent-color:var(--accent)}
 .lytlc:not(#lytlc-x) .prvtv{min-width:34px;font-weight:700;font-variant-numeric:tabular-nums}
 .lytlc:not(#lytlc-x) .prvpt{margin-top:4px}
+.lytlc:not(#lytlc-x) .prva3{margin-top:5px;font-size:10.5px;line-height:1.35;color:var(--muted)}
+.lytlc:not(#lytlc-x) .prva3[hidden]{display:none}
 .lytlc:not(#lytlc-x) .expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--font);font-size:13px;letter-spacing:0}
 .lytlc:not(#lytlc-x) .expath .exdir{color:var(--muted)}
 .lytlc:not(#lytlc-x) .expath .exsep{color:var(--faint);padding:0 5px}
